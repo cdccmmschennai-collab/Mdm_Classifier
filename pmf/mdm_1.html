@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Metallic — Integrated Engineering Standards</title>
+<script>try{if(!localStorage.getItem("user"))location.replace("login.html")}catch(e){location.replace("login.html")}</script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6; --card:#ffffff; --ink:#186dd6; --mute:#545e69; --faint:#e00f0f;
+  --line:#dde1e6; --line2:#eceff2; --soft:#f7f8fa;
+  --accent:#49880f; --accent-d:#2b9987; --accent-bg:#fdece4;
+  --red:#f33606; --red-bg:#3da6b4; --green:#0d7a5c; --green-bg:#d6f0e3;
+  --amber:#8f5600; --amber-bg:#fde8cc; --blue:#1f5f9b; --blue-bg:#e2edf8;
+  --purple:#58399f; --purple-bg:#ebe6f8; --gray-bg:#e7e9ec;
+  --steel:#1f5f9b; --steel-d:#174a7a; --sig:#ce5a2c;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',Menlo,'Courier New',monospace;
+  --rail-w:240px; --rail-w-c:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--mono);font-size:12.5px;line-height:1.45;background:var(--bg);color:var(--ink);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.app{height:100vh;width:100vw;display:flex}
+
+/* ================= NAVIGATION RAIL ================= */
+.rail{width:var(--rail-w);flex:none;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .18s ease;z-index:30}
+.rail.collapsed{width:var(--rail-w-c)}
+.rail-brand{display:flex;align-items:center;gap:10px;padding:0 14px;height:58px;border-bottom:1px solid var(--line2);flex:none;overflow:hidden}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ink);color:#fff;font-weight:700;font-size:11px;letter-spacing:.04em;display:grid;place-items:center;flex:none}
+.brand-txt{min-width:0;white-space:nowrap}
+.brand-txt b{display:block;font-size:13px;line-height:1.2}
+.brand-txt span{display:block;font-size:10px;color:var(--mute);line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.rail nav{flex:1;min-height:0;overflow-y:visible;overflow-x:hidden;padding:12px 10px}
+.nav-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:4px 10px 8px;white-space:nowrap}
+.nav-item,.sub-item{width:100%;display:flex;align-items:center;gap:10px;border:none;background:none;cursor:pointer;text-align:left;color:var(--mute);border-radius:8px;white-space:nowrap;position:relative}
+.nav-item{padding:9px 10px;font-weight:600;margin-bottom:2px}
+.sub-item{padding:7px 10px 7px 30px;font-size:12px;font-weight:500;margin-bottom:1px}
+.nav-item:hover,.sub-item:hover{background:var(--soft);color:var(--ink)}
+.nav-item.active,.sub-item.active{background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+.nav-item.on-path{color:var(--ink)}
+.nav-item .txt,.sub-item .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chev{transition:transform .15s}
+.nav-item[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.subnav{margin:0 0 6px 10px;padding-left:6px;border-left:1px solid var(--line)}
+.nbadge{display:none;min-width:20px;height:18px;padding:0 6px;border-radius:9px;font-size:10.5px;font-weight:700;align-items:center;justify-content:center;flex:none}
+.nbadge.warn{display:inline-flex;background:var(--red-bg);color:#fff}
+.nbadge.ok{display:inline-flex;background:var(--green-bg);color:var(--green)}
+.rail-foot{flex:none;border-top:1px solid var(--line2);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rail-foot small{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.rail-toggle{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--mute);flex:none}
+.rail-toggle:hover{background:var(--soft);color:var(--ink)}
+.rail-toggle svg{transition:transform .18s}
+.rail.collapsed .rail-toggle svg{transform:rotate(180deg)}
+.rail.collapsed .txt,.rail.collapsed .nav-label,.rail.collapsed .brand-txt,.rail.collapsed .chev,.rail.collapsed .nbadge,.rail.collapsed .rail-foot small{display:none!important}
+.rail.collapsed .nav-item,.rail.collapsed .sub-item{justify-content:center;padding-left:0;padding-right:0}
+.rail.collapsed .subnav{margin-left:0;padding-left:0;border-left:none}
+.rail.collapsed .rail-brand{justify-content:center;padding:0}
+.rail.collapsed .rail-foot{justify-content:center}
+.rail.collapsed .nav-item.active,.rail.collapsed .sub-item.active{box-shadow:inset 3px 0 0 var(--accent)}
+.rail-bd{display:none}
+
+/* ================= SHELL / TOP BAR ================= */
+.shell{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;flex:none;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 22px}
+.tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+.icon-btn.menu-btn{display:none}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);min-width:0;white-space:nowrap;overflow:hidden}
+.crumbs b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.crumbs .sep{color:var(--faint)}
+.tb-right{display:flex;align-items:center;gap:10px;flex:none}
+.who{display:flex;align-items:center;gap:9px;padding:3px 14px 3px 4px;border:1px solid var(--line);border-radius:22px;background:var(--soft)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.who-t{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.who-t small{font-size:10px;color:var(--mute);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-t b{font-size:12px;font-weight:700;text-transform:capitalize}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+.icon-btn:hover{background:var(--soft);color:var(--red)}
+.menu-btn.icon-btn:hover{color:var(--ink)}
+
+/* ================= VIEWS ================= */
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 22px 12px;flex-wrap:wrap;flex:none}
+.vtitle{min-width:0;flex:1 1 320px}
+.vtitle h1{font-size:clamp(18px,1.5vw,22px);font-weight:700;line-height:1.2;outline:none}
+.vdesc{margin-top:3px;color:var(--mute);font-size:11.5px}
+.vmeta{margin-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#item-title{font-weight:600;word-break:break-word}
+#item-title.blank{color:var(--mute);font-weight:400}
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--gray-bg);color:var(--mute);white-space:nowrap}
+.pill.code{background:var(--blue-bg);color:var(--blue)}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#saved-at{font-size:11.5px;color:var(--mute);margin-right:4px}
+.btn{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){background:var(--soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:none;color:var(--mute)}
+.btn.ghost:hover:not(:disabled){background:var(--soft);color:var(--ink)}
+.btn.submit{background:var(--accent);border-color:var(--accent);color:#ffff}
+.btn.submit:hover:not(:disabled){background:var(--accent-d);border-color:var(--accent-d)}
+.hl-text {
+  background-color: #3f4adf;
+  color: #eae7ec;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+/* ---------- master: grid ---------- */
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,30vw,500px);gap:14px;padding:0 22px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.left{padding:14px 18px 0}
+.tbl-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex:none;flex-wrap:wrap}
+.tbl-h h2{font-size:16px;font-weight:700}
+.req-note{font-size:11px;color:var(--mute)}
+.req-note b{font-weight:600;color:var(--ink)}
+.star{color:var(--red);font-weight:700;margin-left:2px}
+
+.tbl-wrap{flex:1;min-height:0;overflow:auto;margin:0 -18px;padding:0 18px}
+table.atbl{width:100%;border-collapse:collapse}
+.atbl thead th{position:sticky;top:0;z-index:2;background:var(--soft);text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line)}
+.atbl td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.atbl tbody tr:hover td{background:#fafbfc}
+.atbl tr.req td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.atbl tr.is-warn td{background:#fff8ee}
+.atbl tr.is-conflict td{background:#fff1ef}
+.atbl tr.flash td{animation:flash 1.4s}
+@keyframes flash{0%,60%{background:#ffe9a8}100%{}}
+.c-seq{width:54px;color:var(--mute)}
+.c-att{width:21%;min-width:150px;font-weight:600}
+.c-val{width:30%;min-width:220px}
+.c-note{min-width:180px}
+.c-st{width:112px;text-align:center}
+
+.atbl select,.atbl input[type=text]{width:100%;height:30px;border:1px solid #cdd3da;border-radius:6px;background:#fff;padding:0 8px;font:inherit;color:var(--ink)}
+.atbl input[readonly]{background:var(--soft);color:var(--mute)}
+.atbl select.s-warn{border-color:#e0a030;background:#fffaf0}
+.atbl select.s-lock{background:#f1f2f4;color:var(--mute)}
+.atbl select.s-auto,.atbl input.s-auto{background:#eef5fb;border-color:#b9d1e8}
+.atbl select.s-ok{border-color:#79c3a4}
+.atbl select.s-error{border-color:var(--red);background:#fff1ef}
+.atbl select:disabled{cursor:not-allowed}
+
+.badges{display:flex;gap:4px;flex-wrap:wrap}
+.badge{display:none;align-items:center;font-size:10.5px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.b-auto{background:var(--blue-bg);color:var(--blue)}
+.b-warn{background:var(--amber-bg);color:var(--amber)}
+.b-lock{background:var(--gray-bg);color:var(--mute)}
+.b-hard{background:var(--purple-bg);color:var(--purple)}
+.b-error{background:var(--red-bg);color:var(--red)}
+.rule-strip{display:none;align-items:flex-start;font-size:11px;line-height:1.4;padding:4px 8px;border-radius:5px;margin-top:4px;border-left:3px solid}
+.rs-ok{background:#e9f6ef;color:#14573f;border-color:#79c3a4}
+.rs-warn{background:#fff5e0;color:#7a4b00;border-color:#e0a030}
+.rs-lock{background:#f1f2f4;color:var(--mute);border-color:#b8bec6}
+.rs-hard{background:#f1edfb;color:var(--purple);border-color:#a08ad8}
+.rs-error{background:#fdeceb;color:#9c2a1f;border-color:var(--red)}
+
+.wt-block{display:none}
+.wt-row{display:flex;justify-content:space-between;gap:10px;padding:1px 0;font-size:11.5px}
+.wt-k{color:var(--mute)} .wt-v{font-weight:700}
+.wt-ph{font-size:11.5px;color:var(--mute)}
+.multi-tag-box{display:flex;flex-wrap:wrap;gap:4px}
+.mtag{font-size:10.5px;padding:1px 8px;border-radius:10px;border:1px solid}
+.mtag-hard{background:var(--purple-bg);color:var(--purple);border-color:#cfc4ee}
+.mtag-opt{background:var(--blue-bg);color:var(--blue);border-color:#bcd3e8}
+.mtag-empty{font-size:11.5px;color:var(--mute)}
+
+.st{display:inline-block;min-width:88px;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.st-complete{background:var(--green-bg);color:var(--green)}
+.st-required{background:var(--red-bg);color:#fff}
+.st-warning{background:var(--amber-bg);color:var(--amber)}
+.st-conflict{background:var(--red);color:#fff}
+.st-auto{background:var(--blue-bg);color:var(--blue)}
+.st-locked{background:var(--purple-bg);color:var(--purple)}
+.st-optional,.st-pending{background:var(--gray-bg);color:var(--mute)}
+
+/* ---------- master: right column ---------- */
+.right{display:flex;flex-direction:column;gap:14px;min-height:0}
+.r-top{flex:1;min-height:0}
+.rtabs{display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);flex:none}
+.rtab{background:none;border:none;border-bottom:3px solid transparent;padding:13px 0 10px;font-weight:600;color:var(--mute);cursor:pointer;margin-bottom:-1px}
+.rtab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.rpane{display:none;flex:1;min-height:0;overflow:auto;padding:14px 18px}
+.rpane.on{display:block}
+
+/* ---------- search view ---------- */
+.sbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:0 22px 18px;overflow:auto;background:#ffffff}
+.sfilters{padding:18px 22px;flex:none;border-radius:10px;border:1px solid #e5e7eb;background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.sf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sf-label{font-size:13px;font-weight:600;color:#111827}
+.sf-toggle-wrap{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#374151;cursor:pointer;user-select:none}
+.sf-switch{position:relative;width:34px;height:18px;border-radius:999px;background:#6b7280;transition:background .15s;display:inline-block}
+.sf-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#ffffff;transition:transform .15s}
+.sf-toggle-input{position:absolute;opacity:0;width:0;height:0}
+.sf-toggle-input:checked + .sf-switch{background:#111827}
+.sf-toggle-input:checked + .sf-switch::after{transform:translateX(16px)}
+.sf-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sf-row{display:grid;grid-template-columns:minmax(200px,1.25fr) minmax(150px,.85fr) minmax(240px,1.8fr) 36px;gap:10px;align-items:center}
+.sf-select,.sf-input{height:34px;border:1px solid #d1d5db;border-radius:6px;background:#ffffff;padding:0 10px;font-size:12.5px;color:#374151;width:100%}
+.sf-select:focus,.sf-input:focus{border-color:#111827;outline:none}
+.sf-del{width:34px;height:34px;border:none;border-radius:6px;background:#e05252;color:#ffffff;cursor:pointer;display:grid;place-items:center;flex:none}
+.sf-del:hover{background:#c93d3d}
+.sf-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sf-btn-add{height:32px;padding:0 12px;border:none;border-radius:5px;background:#111827;color:#ffffff;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sf-btn-add:hover{background:#27303f}
+.sf-btn-reset{height:32px;padding:0 12px;border:none;border-radius:5px;background:#f3f4f6;color:#111827;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.sf-btn-reset:hover{background:#e5e7eb}
+.sf-btn-search{height:32px;padding:0 14px;border:none;border-radius:5px;background:#111827;color:#ffffff;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sf-btn-search:hover{background:#27303f}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.fchip{display:inline-flex;gap:6px;padding:3px 10px;border-radius:14px;background:var(--blue-bg);color:var(--blue);font-size:11.5px}
+.fchip span{color:var(--mute)} .fchip b{font-weight:600}
+.fnone{font-size:11.5px;color:var(--mute)}
+.sresults{flex:1;min-height:110px;overflow:auto;padding:16px 22px;border-radius:10px;border:1px solid #e5e7eb;background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.sresults .cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+
+/* generated by the rule engine */
+.rp-section{margin-bottom:12px}
+.rp-sec-title{font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.rp-row{display:flex;flex-direction:column;gap:2px;margin-bottom:6px;padding:6px 9px;border-radius:5px;border-left:4px solid var(--line);background:var(--soft)}
+.rp-row.auto{border-left-color:var(--blue);background:#eef5fb}
+.rp-row.hard{border-left-color:#7a5cd0;background:#f3effc}
+.rp-row.warn{border-left-color:#e0a030;background:#fff8ec}
+.rp-row.conflict{border-left-color:var(--red);background:#fdeceb}
+.rp-row.ok{border-left-color:#3aa276;background:#eaf6f0}
+.rp-label{font-size:10.5px;color:var(--mute)}
+.rp-value{font-size:12px;font-weight:600;line-height:1.45}
+.rp-note{font-size:10.5px;color:var(--mute);line-height:1.45}
+.rp-tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:10px;margin:1px 3px 1px 0;font-weight:600}
+.rp-tag-m{background:var(--purple-bg);color:var(--purple)} .rp-tag-s{background:var(--blue-bg);color:var(--blue)} .rp-tag-a{background:var(--green-bg);color:var(--green)}
+.rp-empty-msg,.empty-txt{font-size:12px;color:var(--mute);text-align:center;padding:12px 8px;line-height:1.7}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:70px}
+.empty-ring{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.empty-hint{font-size:11px;color:var(--mute);line-height:1.8;background:var(--soft);border:1px solid var(--line2);border-radius:8px;padding:8px 14px}
+.res-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.res-title{font-size:14px;font-weight:700} .res-count{font-size:11px;padding:2px 10px;border-radius:10px;background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.rcard{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:6px;padding:8px 10px;background:#fff}
+.rcard-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.icode{font-size:11.5px;font-weight:700;color:var(--blue)}
+.dq-pill{font-size:9.5px;padding:1px 7px;border-radius:10px;background:var(--green-bg);color:var(--green);font-weight:600}
+.rdesc{font-size:11.5px;font-weight:600;margin-bottom:5px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:10px;background:var(--gray-bg);color:var(--mute)}
+.t-nps{background:var(--blue-bg);color:var(--blue)} .t-sch{background:var(--purple-bg);color:var(--purple)} .t-spec{background:var(--green-bg);color:var(--green)} .t-svc{background:var(--amber-bg);color:var(--amber)} .t-std{background:var(--red-bg);color:var(--red)}
+.det-lbl{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.dtbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.dtbl{width:100%;border-collapse:collapse;font-size:11px}
+.dtbl th{background:var(--ink);color:#fff;text-align:left;padding:6px 8px;white-space:nowrap;font-weight:600}
+.dtbl td{padding:5px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dtbl td:first-child{font-weight:700;color:var(--blue)}
+.no-res{text-align:center;padding:2rem;color:var(--mute)}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:12px;max-width:80vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1} #toast.err{background:var(--red)}
+.longtext-box{font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;background:#14171a;color:#f1f5f9;border:1px solid #334155;border-radius:6px;padding:10px 12px;overflow:visible;user-select:all;margin-top:6px}
+.longtext-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;margin-top:12px;color:var(--ink)}
+.longtext-cnt{font-weight:500;color:var(--mute)}
+
+/* ---------- small screens: rail becomes a drawer ---------- */
+@media(max-width:1100px){
+  .main{grid-template-columns:1fr;overflow:auto} .tbl-wrap{max-height:70vh}
+}
+@media(max-width:900px){
+  .icon-btn.menu-btn{display:grid}
+  .rail{position:fixed;left:0;top:0;bottom:0;width:260px!important;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 24px rgba(0,0,0,.18)}
+  .rail.collapsed .txt,.rail.collapsed .nav-label,.rail.collapsed .brand-txt,.rail.collapsed .chev,.rail.collapsed .rail-foot small{display:revert!important}
+  .rail.collapsed .nav-item,.rail.collapsed .sub-item{justify-content:flex-start}
+  .rail-toggle{display:none}
+  body.rail-open .rail{transform:none}
+  body.rail-open .rail-bd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+  .who-t small{display:none}
+  .topbar{padding:0 14px} .vhead{padding:14px 14px 10px} .main,.sbody{padding-left:14px;padding-right:14px}
+  .sf-row{grid-template-columns:1fr 1fr}
+  .sf-row .sf-val-wrap{grid-column:1 / -1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ================= NAVIGATION RAIL ================= -->
+<aside class="rail" id="rail" aria-label="Main navigation">
+  <div class="rail-brand">
+    <span class="logo" aria-hidden="true">MDM</span>
+    <span class="brand-txt"><b>Pipe Metallic</b><span>Integrated Engineering Standards</span></span>
+  </div>
+  <nav>
+    <div class="nav-label">Item Master</div>
+
+    <button class="nav-item" id="nav-master" type="button" aria-expanded="true" aria-controls="sub-master" title="Master">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="txt">Master</span>
+      <svg class="i chev" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="subnav" id="sub-master" role="group" aria-label="Master sections">
+      <button class="sub-item" type="button" data-cat="sizing" title="Sizing">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3"/></svg>
+        <span class="txt">Sizing</span><span class="nbadge" id="nb-sizing"></span>
+      </button>
+      <button class="sub-item" type="button" data-cat="material" title="Material">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+        <span class="txt">Material</span><span class="nbadge" id="nb-material"></span>
+      </button>
+      <button class="sub-item" type="button" data-cat="standards" title="Standards">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="txt">Standards</span><span class="nbadge" id="nb-standards"></span>
+      </button>
+      <button class="sub-item" type="button" data-cat="additional" title="Additional">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span class="txt">Additional</span><span class="nbadge" id="nb-additional"></span>
+      </button>
+    </div>
+
+    <button class="nav-item" id="nav-search" type="button" title="Search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span class="txt">Search</span>
+    </button>
+  </nav>
+  <div class="rail-foot">
+    <small>MDM Classification v5</small>
+    <button class="rail-toggle" id="rail-toggle" type="button" aria-expanded="true" aria-label="Collapse navigation" title="Collapse navigation">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+  </div>
+</aside>
+<div class="rail-bd" id="rail-bd"></div>
+
+<!-- ================= SHELL ================= -->
+<div class="shell">
+
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="icon-btn menu-btn" id="btn-menu" type="button" aria-label="Open navigation">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"></nav>
+    </div>
+    <div class="tb-right">
+      <div class="who" id="who" title="Signed in">
+        <span class="av" id="who-av" aria-hidden="true">U</span>
+        <span class="who-t"><small id="who-name" hidden></small><b id="who-role">User</b></span>
+      </div>
+      <button class="icon-btn" id="btn-signout" type="button" aria-label="Sign out" title="Sign out">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ VIEW: MASTER ============ -->
+  <section class="view" id="view-master" aria-labelledby="view-title">
+    <div class="vhead">
+      <div class="vtitle">
+        <h1 id="view-title" tabindex="-1">Master</h1>
+        <p class="vdesc" id="view-desc">All attributes for the pipe item</p>
+        <div class="vmeta"><span class="hl-text">Material Code :</span><span id="item-title" class="blank">No item selected yet</span><span class="pill code" id="hd-code" hidden></span></div>
+      </div>
+      <div class="actions">
+        <span id="saved-at"></span>
+        <button class="btn ghost" id="btn-reset" type="button" onclick="doReset()">Reset</button>
+        <button class="btn" id="btn-prev" type="button">‹ Previous</button>
+        <button class="btn" id="btn-next" type="button">Next ›</button>
+        <button class="btn" id="btn-draft" type="button">Save Draft</button>
+        <button class="btn submit" id="btn-submit" type="button">Submit</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <section class="card left" aria-labelledby="tbl-title">
+        <div class="tbl-h">
+          <h2 id="tbl-title">All attributes</h2>
+          <span class="req-note"><span class="star">*</span> mandatory attribute &middot; <b id="req-count">0 of 0</b> filled</span>
+        </div>
+<div class="tbl-wrap">
+  <table class="atbl" id="atbl">
+    <thead><tr><th class="c-seq">SEQ</th><th class="c-att">ATTRIBUTE</th><th class="c-val">VALUE</th><th class="c-note">RULE / NOTE</th><th class="c-st">STATUS</th></tr></thead>
+    <tbody>
+
+    <!-- SIZING -->
+    <tr data-cat="sizing" data-req="1" data-ctl="f-nps"><td class="c-seq">1</td><td class="c-att">Nominal pipe size (NPS)<span class="star">*</span></td>
+      <td class="c-val"><select id="f-nps" onchange="onChg()"><option value="">-- Select NPS --</option></select></td>
+      <td class="c-note"></td><td class="c-st"></td></tr>
+    <tr data-cat="sizing" data-req="1" data-ctl="f-sch"><td class="c-seq">2</td><td class="c-att">Schedule<span class="star">*</span></td>
+      <td class="c-val"><select id="f-sch" onchange="onChg()"><option value="">-- Select schedule --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="sch-badge">S-Schedule warning</span></div><div class="rule-strip rs-warn" id="sch-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="sizing" data-ctl="wt"><td class="c-seq">3</td><td class="c-att">Wall thickness</td>
+      <td class="c-val">
+        <div class="wt-block" id="wt-block" style="display:none">
+          <div class="wt-row"><span class="wt-k">Outside diameter (OD)</span><span class="wt-v" id="wt-od">--</span></div>
+          <div class="wt-row"><span class="wt-k">Wall thickness (WT)</span><span class="wt-v" id="wt-wt">--</span></div>
+          <div class="wt-row"><span class="wt-k">Inside diameter (ID)</span><span class="wt-v" id="wt-id">--</span></div>
+          <div class="wt-row"><span class="wt-k">Per standard</span><span class="wt-v" id="wt-std-lbl">--</span></div>
+        </div>
+        <div class="wt-ph" id="wt-ph">Select NPS + Schedule to populate</div></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="wt-badge">Auto</span></div></td><td class="c-st"></td></tr>
+    <tr data-cat="sizing" data-req="1" data-ctl="f-lentype"><td class="c-seq">4</td><td class="c-att">Length type<span class="star">*</span></td>
+      <td class="c-val"><select id="f-lentype" onchange="onChg()"><option value="">-- Select length type --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="len-badge">Spec-driven</span></div><div class="rule-strip rs-lock" id="len-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="sizing" data-ctl="f-lenrange"><td class="c-seq">5</td><td class="c-att">Typical length range</td>
+      <td class="c-val"><input type="text" id="f-lenrange" readonly placeholder="Auto from Spec + Length Type"/></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="lenrange-badge">Auto</span></div></td><td class="c-st"></td></tr>
+
+    <!-- MATERIAL -->
+    <tr data-cat="material" data-ctl="f-mat"><td class="c-seq">6</td><td class="c-att">Material</td>
+      <td class="c-val"><select id="f-mat" onchange="onChg()"><option value="">-- Select material --</option></select></td>
+      <td class="c-note"></td><td class="c-st"></td></tr>
+    <tr data-cat="material" data-req="1" data-ctl="f-spec"><td class="c-seq">7</td><td class="c-att">Material specification<span class="star">*</span></td>
+      <td class="c-val"><select id="f-spec" onchange="onChg()"><option value="">-- Select specification --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="spec-badge">Mat-filtered</span></div><div class="rule-strip rs-warn" id="spec-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="material" data-req="1" data-ctl="f-grade"><td class="c-seq">8</td><td class="c-att">Grade<span class="star">*</span></td>
+      <td class="c-val"><select id="f-grade" class="s-lock" disabled onchange="onChg()"><option value="">-- Select Spec first --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="grade-badge" style="display:none">Auto-loaded from Spec</span><span class="badge b-lock" id="grade-lock-badge" style="display:none">Select Spec first</span></div><div class="rule-strip rs-lock" id="grade-rule" style="display:flex">Select Material Specification above to load applicable grades.</div></td><td class="c-st"></td></tr>
+    <tr data-cat="material" data-req="1" data-ctl="f-mfg"><td class="c-seq">9</td><td class="c-att">Manufacturing process<span class="star">*</span></td>
+      <td class="c-val"><select id="f-mfg" onchange="onChg()"><option value="">-- Select process --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="mfg-badge">Spec-filtered</span></div><div class="rule-strip rs-warn" id="mfg-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="material" data-ctl="f-ht"><td class="c-seq">10</td><td class="c-att">Heat treatment</td>
+      <td class="c-val"><select id="f-ht" class="s-auto"><option value="">-- Select heat treatment --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-hard" id="ht-hard-badge">Hard Rule</span><span class="badge b-auto" id="ht-auto-badge">Auto</span><span class="badge b-warn" id="ht-warn-badge">Verify</span></div><div class="rule-strip rs-hard" id="ht-rule"></div></td><td class="c-st"></td></tr>
+
+    <!-- STANDARDS -->
+    <tr data-cat="standards" data-req="1" data-ctl="f-end"><td class="c-seq">11</td><td class="c-att">End finish<span class="star">*</span></td>
+      <td class="c-val"><select id="f-end"><option value="">-- Select end finish --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="ef-badge">Process-filtered</span><span class="badge b-error" id="ef-err">Conflict</span></div><div class="rule-strip rs-warn" id="ef-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="standards" data-req="1" data-ctl="f-dstd"><td class="c-seq">12</td><td class="c-att">Design standard<span class="star">*</span></td>
+      <td class="c-val"><select id="f-dstd" onchange="onChg()"><option value="">-- Select design standard --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="ds-badge">Spec-filtered</span><span class="badge b-lock" id="ds-lock-badge">Restricted</span></div><div class="rule-strip rs-warn" id="ds-rule"></div><div class="rule-strip rs-error" id="ds-lock-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="standards" data-ctl="f-dimstd"><td class="c-seq">13</td><td class="c-att">Dimension standard</td>
+      <td class="c-val"><select id="f-dimstd" class="s-auto"><option value="">-- Select --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="dim-badge">Auto</span></div><div class="rule-strip rs-ok" id="dim-ok-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="standards" data-ctl="f-je"><td class="c-seq">14</td><td class="c-att">Joint efficiency (E)</td>
+      <td class="c-val"><input type="text" id="f-je" readonly placeholder="Auto from process + design standard"/></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="je-badge">Auto</span></div><div class="rule-strip rs-warn" id="je-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="standards" data-ctl="f-psl"><td class="c-seq">15</td><td class="c-att">PSL</td>
+      <td class="c-val"><select id="f-psl" class="s-lock" disabled><option value="">-- Not applicable --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-lock" id="psl-lock-badge">API 5L only</span><span class="badge b-error" id="psl-err-badge">PSL2 mandatory</span></div><div class="rule-strip rs-lock" id="psl-lock-rule">PSL applies to API 5L only.</div><div class="rule-strip rs-error" id="psl-err-rule"></div></td><td class="c-st"></td></tr>
+
+    <!-- ADDITIONAL -->
+    <tr data-cat="additional" data-ctl="f-svc"><td class="c-seq">16</td><td class="c-att">Service requirements</td>
+      <td class="c-val"><select id="f-svc" onchange="onChg()"><option value="">-- General Service --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-warn" id="svc-badge">Spec-driven</span></div><div class="rule-strip rs-warn" id="svc-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="additional" data-ctl="tests"><td class="c-seq">17</td><td class="c-att">Mandatory tests (auto from service)</td>
+      <td class="c-val"><div class="multi-tag-box" id="test-mandatory-box"><span class="mtag-empty">Select service requirement to populate</span></div></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="test-auto-badge">Auto</span><span class="badge b-hard" id="test-hard-badge">Hard Rule</span></div><div class="rule-strip rs-hard" id="test-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="additional" data-ctl="f-test-add"><td class="c-seq">18</td><td class="c-att">Additional / supplementary tests</td>
+      <td class="c-val"><select id="f-test-add"><option value="">-- Add supplementary test --</option></select></td>
+      <td class="c-note"></td><td class="c-st"></td></tr>
+    <tr data-cat="additional" data-ctl="f-cert"><td class="c-seq">19</td><td class="c-att">Mill cert requirement</td>
+      <td class="c-val"><select id="f-cert" class="s-auto"><option value="">-- Select --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-auto" id="cert-auto-badge">Auto</span></div><div class="rule-strip rs-ok" id="cert-rule"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="additional" data-ctl="f-coat"><td class="c-seq">20</td><td class="c-att">Coating</td>
+      <td class="c-val"><select id="f-coat" onchange="onChg()"><option value="">-- Select coating --</option></select></td>
+      <td class="c-note"><div class="rule-strip rs-warn" id="coat-advisory"></div></td><td class="c-st"></td></tr>
+    <tr data-cat="additional" data-ctl="f-cstd"><td class="c-seq">21</td><td class="c-att">Coating standard</td>
+      <td class="c-val"><select id="f-cstd" class="s-lock" disabled><option value="">-- Select --</option></select></td>
+      <td class="c-note"><div class="badges"><span class="badge b-lock" id="cstd-badge">Coating = None</span></div><div class="rule-strip rs-lock" id="cstd-rule">Select a coating type to enable.</div></td><td class="c-st"></td></tr>
+    <tr data-cat="additional" data-ctl="f-lin"><td class="c-seq">22</td><td class="c-att">Lining</td>
+      <td class="c-val"><select id="f-lin"><option value="">-- Select lining --</option></select></td>
+      <td class="c-note"></td><td class="c-st"></td></tr>
+
+    </tbody>
+  </table>
+  </div>
+      </section>
+
+      <aside class="right">
+        <section class="card r-top">
+          <div class="rtabs" role="tablist">
+            <button class="rtab" role="tab" id="rt-text" aria-selected="true" aria-controls="pane-text" type="button">Summary</button>
+            <button class="rtab" role="tab" id="rt-rules" aria-selected="false" aria-controls="pane-rules" type="button">Rule summary</button>
+            
+          </div>
+           <div class="rpane on" id="pane-text" role="tabpanel" aria-labelledby="rt-text">
+            <div id="rp-notes" rows="6" placeholder="Enter summary or remarks..." style="width: 100%; box-sizing: border-box;resize: vertical;"></div>
+          </div>
+          <div class="rpane" id="pane-rules" role="tabpanel" aria-labelledby="rt-rules">
+            <div id="rp-body"><div class="rp-empty-msg">Select material specification and service<br>to see auto-populated rules here</div></div>
+          </div>
+          <div class="rpane" id="pane-code" role="tabpanel" aria-labelledby="rt-code"><div id="mc-host"></div></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: SEARCH ============ -->
+  <section class="view" id="view-search" aria-labelledby="sview-title" hidden>
+    <div class="vhead">
+      <div class="vtitle">
+        <h1 id="sview-title" tabindex="-1">Search</h1>
+      </div>
+    </div>
+    <div class="sbody">
+      <section class="card sfilters" aria-label="Search filters">
+        <div class="sf-top">
+          <span class="sf-label">Select Attribute</span>
+          <label class="sf-toggle-wrap" for="s-enriched">
+            <span>Existing</span>
+            <input type="checkbox" id="s-enriched" class="sf-toggle-input">
+            <span class="sf-switch" aria-hidden="true"></span>
+            <span>Enriched</span>
+          </label>
+        </div>
+
+        <div class="sf-rows" id="sf-rows"></div>
+
+        <div class="sf-actions">
+          <button type="button" class="sf-btn-add" id="s-add-cond">+ Add Condition</button>
+          <button type="button" class="sf-btn-reset" id="s-reset">× reset</button>
+          <button type="button" class="sf-btn-search" id="s-run">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search</span>
+          </button>
+        </div>
+
+        <div class="fchips" id="fchips"></div>
+      </section>
+
+      <section class="card sresults" aria-live="polite" aria-label="Search results">
+        <div class="empty" id="empty-state">
+          <div class="empty-ring"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9AA5B4" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+          <div class="empty-txt">Choose <strong>Search</strong> to list matching items</div>
+        </div>
+        <div id="res-content" style="display:none"></div>
+      </section>
+    </div>
+  </section>
+
+</div><!-- /shell -->
+</div><!-- /app -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   DROPDOWNS ARE EMPTY IN THE HTML - filled from the database
+   ========================================================= */
+/* auto-generated fields (Dim Std, PSL, Heat Treatment, Cert...) still set their value even when the list is empty */
+(function(){var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+Object.defineProperty(HTMLSelectElement.prototype,'value',{configurable:true,get:d.get,set:function(v){
+ if(v&&!Array.prototype.some.call(this.options,function(o){return o.value===v})){var o=document.createElement('option');o.value=v;o.textContent=v;this.appendChild(o);}
+ d.set.call(this,v);}});})();
+/* fillSelect('f-spec',[{value:'A106',label:'ASTM A106 -- ...',group:'Carbon Steel (CS) -- ASTM',mat:'CS'}, ...]) */
+function fillSelect(id,items){var s=document.getElementById(id);if(!s)return;
+ s.innerHTML=s.options.length?s.options[0].outerHTML:'<option value="">-- Select --</option>';var grp={};
+ (items||[]).forEach(function(it){var o=document.createElement('option');o.value=it.value;o.textContent=it.label||it.value;var p=s;
+  if(it.group){p=grp[it.group];if(!p){p=grp[it.group]=document.createElement('optgroup');p.label=it.group;if(it.mat)p.setAttribute('data-mat',it.mat);s.appendChild(p);}}
+  p.appendChild(o);});}
+function fillDropdowns(data){Object.keys(data||{}).forEach(function(id){fillSelect(id,data[id]);});
+ if(typeof doMatFilter==='function'&&data&&data['f-spec'])doMatFilter(document.getElementById('f-mat').value);}
+var LOV_URL='http://localhost:8000/api/lov';   /* change to your endpoint: returns {"f-spec":[...],"f-nps":[...], ...} */
+document.addEventListener('DOMContentLoaded',function(){var t=localStorage.getItem('token');
+ fetch(LOV_URL,{headers:t?{Authorization:'Bearer '+t}:{}}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(fillDropdowns).catch(function(){});});
+
+/* =========================================================
+   DATA TABLES
+========================================================= */
+var DIM={
+  '1/8\"':{OD:'10.29mm',std:'B36.10M',s:{'SCH 40 (STD)':{wt:'1.73mm',id:'6.84mm'},'SCH 80 (XS)':{wt:'2.41mm',id:'5.46mm'},'SCH 160':{wt:'3.02mm',id:'4.27mm'}}},
+  '1/4\"':{OD:'13.72mm',std:'B36.10M',s:{'SCH 40 (STD)':{wt:'2.24mm',id:'9.24mm'},'SCH 80 (XS)':{wt:'3.02mm',id:'7.67mm'},'SCH 160':{wt:'3.73mm',id:'6.22mm'}}},
+  '3/8\"':{OD:'17.15mm',std:'B36.10M',s:{'SCH 40 (STD)':{wt:'2.31mm',id:'12.52mm'},'SCH 80 (XS)':{wt:'3.20mm',id:'10.74mm'}}},
+  '1/2\"':{OD:'21.34mm',std:'B36.10M',s:{'SCH 10':{wt:'1.65mm',id:'18.03mm'},'SCH 40 (STD)':{wt:'2.77mm',id:'15.80mm'},'SCH 80 (XS)':{wt:'3.73mm',id:'13.87mm'},'SCH 160':{wt:'4.78mm',id:'11.75mm'},'XXS':{wt:'7.47mm',id:'6.35mm'}}},
+  '3/4\"':{OD:'26.67mm',std:'B36.10M',s:{'SCH 10':{wt:'1.65mm',id:'23.37mm'},'SCH 40 (STD)':{wt:'2.87mm',id:'20.93mm'},'SCH 80 (XS)':{wt:'3.91mm',id:'18.85mm'},'SCH 160':{wt:'5.56mm',id:'15.55mm'},'XXS':{wt:'7.82mm',id:'11.07mm'}}},
+  '1\"':{OD:'33.40mm',std:'B36.10M',s:{'SCH 10':{wt:'1.73mm',id:'29.94mm'},'SCH 40 (STD)':{wt:'3.38mm',id:'26.64mm'},'SCH 80 (XS)':{wt:'4.55mm',id:'24.30mm'},'SCH 160':{wt:'6.35mm',id:'20.70mm'},'XXS':{wt:'9.70mm',id:'14.00mm'}}},
+  '1-1/4\"':{OD:'42.16mm',std:'B36.10M',s:{'SCH 10':{wt:'2.77mm',id:'36.62mm'},'SCH 40 (STD)':{wt:'3.56mm',id:'35.05mm'},'SCH 80 (XS)':{wt:'4.85mm',id:'32.46mm'},'SCH 160':{wt:'6.35mm',id:'29.46mm'},'XXS':{wt:'9.70mm',id:'22.76mm'}}},
+  '1-1/2\"':{OD:'48.26mm',std:'B36.10M',s:{'SCH 10':{wt:'2.77mm',id:'42.72mm'},'SCH 40 (STD)':{wt:'3.68mm',id:'40.90mm'},'SCH 80 (XS)':{wt:'5.08mm',id:'38.10mm'},'SCH 160':{wt:'7.14mm',id:'33.98mm'},'XXS':{wt:'9.53mm',id:'29.21mm'}}},
+  '2\"':{OD:'60.33mm',std:'B36.10M',s:{'SCH 10':{wt:'2.77mm',id:'54.79mm'},'SCH 40 (STD)':{wt:'3.91mm',id:'52.51mm'},'SCH 80 (XS)':{wt:'5.54mm',id:'49.25mm'},'SCH 160':{wt:'8.71mm',id:'42.91mm'},'XXS':{wt:'11.07mm',id:'38.18mm'}}},
+  '2-1/2\"':{OD:'73.03mm',std:'B36.10M',s:{'SCH 10':{wt:'3.05mm',id:'66.93mm'},'SCH 40 (STD)':{wt:'5.16mm',id:'62.71mm'},'SCH 80 (XS)':{wt:'7.01mm',id:'59.01mm'},'SCH 160':{wt:'9.53mm',id:'53.97mm'},'XXS':{wt:'14.02mm',id:'44.99mm'}}},
+  '3\"':{OD:'88.90mm',std:'B36.10M',s:{'SCH 10':{wt:'3.05mm',id:'82.80mm'},'SCH 40 (STD)':{wt:'5.49mm',id:'77.93mm'},'SCH 80 (XS)':{wt:'7.62mm',id:'73.66mm'},'SCH 160':{wt:'11.13mm',id:'66.65mm'},'XXS':{wt:'15.24mm',id:'58.42mm'}}},
+  '3-1/2\"':{OD:'101.60mm',std:'B36.10M',s:{'SCH 10':{wt:'3.05mm',id:'95.50mm'},'SCH 40 (STD)':{wt:'5.74mm',id:'90.12mm'},'SCH 80 (XS)':{wt:'8.08mm',id:'85.44mm'}}},
+  '4\"':{OD:'114.30mm',std:'B36.10M',s:{'SCH 10':{wt:'3.05mm',id:'108.20mm'},'SCH 40 (STD)':{wt:'6.02mm',id:'102.26mm'},'SCH 80 (XS)':{wt:'8.56mm',id:'97.18mm'},'SCH 120':{wt:'11.13mm',id:'92.04mm'},'SCH 160':{wt:'13.49mm',id:'87.32mm'},'XXS':{wt:'17.12mm',id:'80.06mm'}}},
+  '5\"':{OD:'141.30mm',std:'B36.10M',s:{'SCH 10':{wt:'3.40mm',id:'134.50mm'},'SCH 40 (STD)':{wt:'6.55mm',id:'128.20mm'},'SCH 80 (XS)':{wt:'9.53mm',id:'122.25mm'},'SCH 120':{wt:'12.70mm',id:'115.90mm'},'SCH 160':{wt:'15.88mm',id:'109.55mm'},'XXS':{wt:'19.05mm',id:'103.20mm'}}},
+  '6\"':{OD:'168.28mm',std:'B36.10M',s:{'SCH 10':{wt:'3.40mm',id:'161.48mm'},'SCH 40 (STD)':{wt:'7.11mm',id:'154.06mm'},'SCH 80 (XS)':{wt:'10.97mm',id:'146.34mm'},'SCH 120':{wt:'14.27mm',id:'139.74mm'},'SCH 160':{wt:'18.26mm',id:'131.76mm'},'XXS':{wt:'21.95mm',id:'124.38mm'}}},
+  '8\"':{OD:'219.08mm',std:'B36.10M',s:{'SCH 10':{wt:'3.76mm',id:'211.56mm'},'SCH 20':{wt:'5.56mm',id:'207.96mm'},'SCH 30':{wt:'6.35mm',id:'206.38mm'},'SCH 40 (STD)':{wt:'8.18mm',id:'202.72mm'},'SCH 60':{wt:'10.31mm',id:'198.46mm'},'SCH 80 (XS)':{wt:'12.70mm',id:'193.68mm'},'SCH 100':{wt:'15.09mm',id:'188.90mm'},'SCH 120':{wt:'18.26mm',id:'182.56mm'},'SCH 140':{wt:'20.62mm',id:'177.84mm'},'SCH 160':{wt:'23.01mm',id:'173.06mm'},'XXS':{wt:'22.23mm',id:'174.62mm'}}},
+  '10\"':{OD:'273.05mm',std:'B36.10M',s:{'SCH 10':{wt:'4.19mm',id:'264.67mm'},'SCH 20':{wt:'6.35mm',id:'260.35mm'},'SCH 30':{wt:'7.80mm',id:'257.45mm'},'SCH 40 (STD)':{wt:'9.27mm',id:'254.51mm'},'SCH 60':{wt:'12.70mm',id:'247.65mm'},'SCH 80 (XS)':{wt:'15.09mm',id:'242.87mm'},'SCH 100':{wt:'18.26mm',id:'236.53mm'},'SCH 120':{wt:'21.44mm',id:'230.17mm'},'SCH 140':{wt:'25.40mm',id:'222.25mm'},'SCH 160':{wt:'28.58mm',id:'215.89mm'}}},
+  '12\"':{OD:'323.85mm',std:'B36.10M',s:{'SCH 10':{wt:'4.57mm',id:'314.71mm'},'SCH 20':{wt:'6.35mm',id:'311.15mm'},'SCH 30':{wt:'8.38mm',id:'307.09mm'},'SCH 40 (STD)':{wt:'9.53mm',id:'304.79mm'},'SCH 60':{wt:'14.27mm',id:'295.31mm'},'SCH 80 (XS)':{wt:'17.48mm',id:'288.89mm'},'SCH 100':{wt:'21.44mm',id:'280.97mm'},'SCH 120':{wt:'25.40mm',id:'273.05mm'},'SCH 140':{wt:'28.58mm',id:'266.69mm'},'SCH 160':{wt:'33.32mm',id:'257.21mm'}}},
+  '14\"':{OD:'355.60mm',std:'B36.10M',s:{'SCH 10':{wt:'6.35mm',id:'342.90mm'},'SCH 20':{wt:'7.92mm',id:'339.76mm'},'SCH 30':{wt:'9.53mm',id:'336.54mm'},'SCH 40 (STD)':{wt:'9.53mm',id:'336.54mm'},'SCH 60':{wt:'12.70mm',id:'330.20mm'},'SCH 80 (XS)':{wt:'15.88mm',id:'323.84mm'},'SCH 100':{wt:'19.05mm',id:'317.50mm'},'SCH 120':{wt:'23.83mm',id:'307.94mm'},'SCH 140':{wt:'27.79mm',id:'300.02mm'},'SCH 160':{wt:'31.75mm',id:'292.10mm'}}},
+  '16\"':{OD:'406.40mm',std:'B36.10M',s:{'SCH 10':{wt:'6.35mm',id:'393.70mm'},'SCH 20':{wt:'7.92mm',id:'390.56mm'},'SCH 30':{wt:'9.53mm',id:'387.34mm'},'SCH 40 (STD)':{wt:'9.53mm',id:'387.34mm'},'SCH 60':{wt:'12.70mm',id:'381.00mm'},'SCH 80 (XS)':{wt:'16.66mm',id:'373.08mm'},'SCH 100':{wt:'21.44mm',id:'363.52mm'},'SCH 120':{wt:'26.19mm',id:'354.02mm'},'SCH 140':{wt:'30.96mm',id:'344.48mm'},'SCH 160':{wt:'36.53mm',id:'333.34mm'}}},
+  '18\"':{OD:'457.20mm',std:'B36.10M',s:{'SCH 10':{wt:'6.35mm',id:'444.50mm'},'SCH 20':{wt:'7.92mm',id:'441.36mm'},'SCH 30':{wt:'9.53mm',id:'438.14mm'},'SCH 40 (STD)':{wt:'11.13mm',id:'434.94mm'},'SCH 60':{wt:'14.27mm',id:'428.66mm'},'SCH 80 (XS)':{wt:'19.05mm',id:'419.10mm'},'SCH 100':{wt:'23.83mm',id:'409.54mm'},'SCH 120':{wt:'29.36mm',id:'398.48mm'},'SCH 140':{wt:'34.93mm',id:'387.34mm'},'SCH 160':{wt:'39.67mm',id:'377.86mm'}}},
+  '20\"':{OD:'508.00mm',std:'B36.10M',s:{'SCH 10':{wt:'6.35mm',id:'495.30mm'},'SCH 20':{wt:'9.53mm',id:'488.94mm'},'SCH 30':{wt:'12.70mm',id:'482.60mm'},'SCH 40 (STD)':{wt:'12.70mm',id:'482.60mm'},'SCH 60':{wt:'15.88mm',id:'476.24mm'},'SCH 80 (XS)':{wt:'20.62mm',id:'466.76mm'},'SCH 100':{wt:'26.19mm',id:'455.62mm'},'SCH 120':{wt:'32.54mm',id:'442.92mm'},'SCH 140':{wt:'38.10mm',id:'431.80mm'},'SCH 160':{wt:'44.45mm',id:'419.10mm'}}},
+  '22\"':{OD:'558.80mm',std:'B36.10M',s:{'SCH 10':{wt:'6.35mm',id:'546.10mm'},'SCH 20':{wt:'9.53mm',id:'539.74mm'},'SCH 30':{wt:'12.70mm',id:'533.40mm'},'SCH 40 (STD)':{wt:'12.70mm',id:'533.40mm'},'SCH 60':{wt:'19.05mm',id:'520.70mm'},'SCH 80 (XS)':{wt:'23.83mm',id:'511.14mm'}}},
+  '24\"':{OD:'609.60mm',std:'B36.10M',s:{'SCH 10':{wt:'6.35mm',id:'596.90mm'},'SCH 20':{wt:'9.53mm',id:'590.54mm'},'SCH 30':{wt:'12.70mm',id:'584.20mm'},'SCH 40 (STD)':{wt:'14.27mm',id:'581.06mm'},'SCH 60':{wt:'17.48mm',id:'574.64mm'},'SCH 80 (XS)':{wt:'24.61mm',id:'560.38mm'},'SCH 100':{wt:'30.96mm',id:'547.68mm'},'SCH 120':{wt:'38.89mm',id:'531.82mm'},'SCH 140':{wt:'46.02mm',id:'517.56mm'},'SCH 160':{wt:'52.37mm',id:'504.86mm'}}},
+  '26\"':{OD:'660.40mm',std:'B36.10M',s:{'SCH 10':{wt:'7.92mm',id:'644.56mm'},'SCH 20':{wt:'12.70mm',id:'635.00mm'},'SCH 40 (STD)':{wt:'15.88mm',id:'628.64mm'}}},
+  '28\"':{OD:'711.20mm',std:'B36.10M',s:{'SCH 10':{wt:'7.92mm',id:'695.36mm'},'SCH 20':{wt:'12.70mm',id:'685.80mm'},'SCH 40 (STD)':{wt:'15.88mm',id:'679.44mm'}}},
+  '30\"':{OD:'762.00mm',std:'B36.10M',s:{'SCH 10':{wt:'7.92mm',id:'746.16mm'},'SCH 20':{wt:'12.70mm',id:'736.60mm'},'SCH 40 (STD)':{wt:'15.88mm',id:'730.24mm'}}},
+  '32\"':{OD:'812.80mm',std:'B36.10M',s:{'SCH 10':{wt:'7.92mm',id:'796.96mm'},'SCH 20':{wt:'12.70mm',id:'787.40mm'},'SCH 40 (STD)':{wt:'15.88mm',id:'781.04mm'},'SCH 80 (XS)':{wt:'17.48mm',id:'777.84mm'}}},
+  '34\"':{OD:'863.60mm',std:'B36.10M',s:{'SCH 10':{wt:'7.92mm',id:'847.76mm'},'SCH 20':{wt:'12.70mm',id:'838.20mm'},'SCH 40 (STD)':{wt:'15.88mm',id:'831.84mm'}}},
+  '36\"':{OD:'914.40mm',std:'B36.10M',s:{'SCH 10':{wt:'7.92mm',id:'898.56mm'},'SCH 20':{wt:'12.70mm',id:'889.00mm'},'SCH 40 (STD)':{wt:'15.88mm',id:'882.64mm'},'SCH 80 (XS)':{wt:'19.05mm',id:'876.30mm'}}},
+  '42\"':{OD:'1066.80mm',std:'B36.10M',s:{'SCH 10':{wt:'9.53mm',id:'1047.74mm'},'SCH 20':{wt:'12.70mm',id:'1041.40mm'},'SCH 40 (STD)':{wt:'19.05mm',id:'1028.70mm'}}},
+  '48\"':{OD:'1219.20mm',std:'B36.10M',s:{'SCH 10':{wt:'9.53mm',id:'1200.14mm'},'SCH 20':{wt:'12.70mm',id:'1193.80mm'},'SCH 40 (STD)':{wt:'19.05mm',id:'1181.10mm'}}}
+};
+var DIM19={'1/2"':{'SCH 10S':{wt:'1.65mm',id:'18.03mm'},'SCH 40S':{wt:'2.77mm',id:'15.80mm'},'SCH 80S':{wt:'3.73mm',id:'13.87mm'}},'1"':{'SCH 10S':{wt:'1.73mm',id:'29.94mm'},'SCH 40S':{wt:'3.38mm',id:'26.64mm'},'SCH 80S':{wt:'4.55mm',id:'24.30mm'}},'2"':{'SCH 10S':{wt:'2.77mm',id:'54.79mm'},'SCH 40S':{wt:'3.91mm',id:'52.51mm'},'SCH 80S':{wt:'5.54mm',id:'49.25mm'}},'4"':{'SCH 10S':{wt:'3.05mm',id:'108.20mm'},'SCH 40S':{wt:'6.02mm',id:'102.26mm'},'SCH 80S':{wt:'8.56mm',id:'97.18mm'}},'6"':{'SCH 10S':{wt:'3.40mm',id:'161.48mm'},'SCH 40S':{wt:'7.11mm',id:'154.06mm'},'SCH 80S':{wt:'10.97mm',id:'146.34mm'}},'8"':{'SCH 10S':{wt:'3.76mm',id:'211.56mm'},'SCH 40S':{wt:'8.18mm',id:'202.72mm'},'SCH 80S':{wt:'12.70mm',id:'193.68mm'}}};
+
+/* =========================================================
+   HEAT TREATMENT RULES (spec-driven)
+========================================================= */
+var HT_RULES={
+  A106:{
+    hot:{value:'NONE',label:'None Required',type:'auto',note:'Hot finished A106 -- no heat treatment required per ASTM A106 Cl 4.2'},
+    cold:{value:'SR',label:'Stress Relief (SR)',type:'hard',note:'Cold drawn A106 -- SR at 1200F (650C) min mandatory per ASTM A106 Cl 4.3'},
+    default:{value:'NONE',label:'None Required',type:'auto',note:'A106 hot finished -- no HT required. Cold drawn requires SR.'}
+  },
+  A53:{value:'NONE',label:'None Required',type:'auto',note:'A53 SMLS/ERW -- no heat treatment required. ERW seam heat treated after welding per A53.'},
+  A333:{value:'NT',label:'Normalizing + Tempering (N+T)',type:'hard',note:'A333 low temp service -- N or N+T mandatory per ASTM A333 Table 1. Grade-dependent.'},
+  A312:{value:'SA',label:'Solution Annealing (SA)',type:'hard',note:'A312 SS -- solution annealing mandatory per ASTM A312 Cl 8. Welded pipe SA after welding. Non-negotiable.'},
+  A358:{value:'SA',label:'Solution Annealing (SA)',type:'hard',note:'A358 SS EFW -- solution annealing mandatory after welding per ASTM A358. Non-negotiable.'},
+  A376:{value:'SA',label:'Solution Annealing (SA)',type:'hard',note:'A376 SS seamless high temp -- solution annealed per ASTM A376.'},
+  A335:{
+    standard:{value:'NT',label:'Normalizing + Tempering (N+T)',type:'hard',note:'A335 alloy steel -- N+T standard for P1/P5/P9/P11/P22 grades per ASTM A335.'},
+    P91:{value:'NT',label:'Normalizing + Tempering -- CRITICAL WINDOW',type:'hard',note:'A335 P91/P92 -- N+T mandatory: Normalize 1040-1080C, Temper 730-800C. Tight window -- wrong HT collapses creep properties. PWHT after welding also mandatory.'}
+  },
+  A790:{value:'SAWQ',label:'Solution Annealing + Water Quench (SA+WQ)',type:'hard',note:'A790 Duplex -- SA+WQ mandatory per ASTM A790. Ensures duplex microstructure and corrosion resistance. Non-negotiable.'},
+  A928:{value:'SAWQ',label:'Solution Annealing + Water Quench (SA+WQ)',type:'hard',note:'A928 Duplex ERW -- SA+WQ mandatory after welding per ASTM A928.'},
+  API5L:{
+    PSL1:{value:'NONE',label:'Per delivery condition',type:'auto',note:'API 5L PSL1 -- heat treatment per grade and delivery condition (As-rolled, N, Q, M). Specify on PO.'},
+    PSL2:{value:'NT',label:'Per delivery condition (N/Q/M mandatory for X52+)',type:'hard',note:'API 5L PSL2 -- delivery condition mandatory for grades X52 and above: N=Normalized, Q=Quenched+Tempered, M=Thermo-mechanical rolled. Specify suffix on grade (e.g. X65Q).'}
+  },
+  'EN10216-2':{value:'N',label:'Normalizing (N)',type:'auto',note:'EN 10216-2 -- delivery condition per steel grade. P235GH/P265GH: N or A. 16Mo3: N+T. 13CrMo4-5: N+T.'},
+  'EN10216-4':{value:'NT',label:'Normalizing + Tempering (N+T)',type:'hard',note:'EN 10216-4 low temp -- N+T required for P355NL1/NL2 grades to achieve low temp toughness.'},
+  'EN10216-5':{value:'SA',label:'Solution Annealing (SA)',type:'hard',note:'EN 10216-5 SS seamless -- solution annealed mandatory.'},
+  B619:{value:'SA',label:'Solution Annealing (SA)',type:'hard',note:'B619 Nickel alloy welded -- solution annealed after welding.'},
+  B622:{value:'SA',label:'Solution Annealing (SA)',type:'hard',note:'B622 Nickel alloy seamless -- solution annealed per ASTM B622.'},
+  A671:{value:'SR',label:'Stress Relief (SR)',type:'auto',note:'A671 CS EFW -- stress relief typically applied. Verify per purchaser requirement.'},
+  A672:{value:'SR',label:'Stress Relief (SR)',type:'auto',note:'A672 CS EFW high temp -- stress relief per ASTM A672 requirements.'}
+};
+
+/* =========================================================
+   TEST REQUIREMENT RULES (service-driven)
+========================================================= */
+var TEST_RULES={
+  GEN:{
+    mandatory:[{label:'Hydrostatic Test',type:'m'}],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'General service -- standard hydrostatic test per material spec.'
+  },
+  SOUR:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'HIC Test (NACE TM0284)',type:'m'},
+      {label:'SSC Test (NACE TM0177)',type:'m'},
+      {label:'Hardness Survey (HRC max 22)',type:'m'},
+      {label:'PWHT Verification',type:'m'},
+      {label:'CVN Impact Test',type:'m'}
+    ],
+    cert:'32',certLabel:'EN 10204 3.2',
+    note:'Sour service (H2S) -- NACE MR0175/ISO 15156 mandatory. All 6 tests required. HRC must not exceed 22 anywhere in pipe body or weld.'
+  },
+  LT:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'CVN Impact Test at design temp',type:'m'},
+      {label:'Tensile Test',type:'m'}
+    ],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'Low temperature service -- CVN impact test at the minimum design temperature mandatory per ASME B31.3 Fig 323.2.2 and ASTM A333.'
+  },
+  HT:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Elevated Temp Tensile Test',type:'m'},
+      {label:'Hardness Test',type:'m'}
+    ],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'High temperature service -- elevated temp tensile and hardness verification required per ASME B31.1 / A106 requirements.'
+  },
+  H2:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Hardness Survey (HB max 250)',type:'m'},
+      {label:'Carbon Equivalent (CE) Verification',type:'m'},
+      {label:'Fracture Toughness (CTOD/J)',type:'m'},
+      {label:'UT -- Full Body Examination',type:'m'}
+    ],
+    cert:'32',certLabel:'EN 10204 3.2',
+    note:'Hydrogen service (B31.12) -- HB must not exceed 250. CE less than 0.43 mandatory. Fracture toughness required. Nelson Chart evaluation per API RP 941.'
+  },
+  FIRE:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Visual and Dimensional Inspection',type:'m'}
+    ],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'Fire protection service (NFPA 13/14) -- hydrostatic test and dimensional compliance per NFPA 13.'
+  },
+  REFRIG:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Leak Test (Pneumatic)',type:'m'}
+    ],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'Refrigeration service (ASME B31.5) -- both hydrostatic and leak/pneumatic test required.'
+  },
+  WATER:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'NSF 61 / Potability Certification',type:'m'}
+    ],
+    cert:'22',certLabel:'EN 10204 2.2',
+    note:'Potable water service -- NSF 61 or equivalent potability certification mandatory alongside hydrostatic test.'
+  },
+  NUCLEAR:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Radiographic Test (RT) -- Full Weld',type:'m'},
+      {label:'Ultrasonic Test (UT) -- Full Body',type:'m'},
+      {label:'PMI -- Positive Material Identification',type:'m'},
+      {label:'CVN Impact Test',type:'m'},
+      {label:'PWHT Verification',type:'m'},
+      {label:'Heat and Lot Traceability',type:'m'}
+    ],
+    cert:'32',certLabel:'EN 10204 3.2',
+    note:'Nuclear service (ASME Section III / RCC-M) -- all 7 tests mandatory. Full traceability to heat and lot required. No exceptions.'
+  },
+  OFFSHORE:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'CVN Impact Test',type:'m'},
+      {label:'CTOD -- Fracture Toughness',type:'m'},
+      {label:'AUT -- Automated UT Weld',type:'m'},
+      {label:'Hardness Survey',type:'m'},
+      {label:'Sour Service Tests if H2S present',type:'s'}
+    ],
+    cert:'32',certLabel:'EN 10204 3.2',
+    note:'Offshore / subsea service (DNV-ST-F101) -- CVN, CTOD, and AUT weld mandatory. If H2S is present in service fluid, add NACE sour service tests. EN 10204 3.2 mandatory.'
+  },
+  CRYO:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'CVN Impact Test at -196 deg C',type:'m'},
+      {label:'Tensile Test at Cryogenic Temp',type:'m'},
+      {label:'Radiographic Test (RT)',type:'m'}
+    ],
+    cert:'32',certLabel:'EN 10204 3.2',
+    note:'Cryogenic service below -196 deg C (LNG) -- CVN at minimum design temp mandatory. A333 Gr 8 (nickel steel) or austenitic SS typically specified.'
+  },
+  CO2:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Corrosion Rate Evaluation',type:'m'},
+      {label:'Hardness Survey',type:'m'}
+    ],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'CO2 service (ISO 27913) -- internal corrosion evaluation required. Corrosion inhibitor compatibility verification recommended.'
+  },
+  HF:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'Hardness Survey (HB max 200)',type:'m'},
+      {label:'Carbon Content Verification',type:'m'},
+      {label:'PMI',type:'m'}
+    ],
+    cert:'32',certLabel:'EN 10204 3.2',
+    note:'HF Acid service (NACE RP0294) -- hardness HB must not exceed 200. Carbon steel with controlled chemistry. Strict material traceability required.'
+  },
+  AMINE:{
+    mandatory:[
+      {label:'Hydrostatic Test',type:'m'},
+      {label:'PWHT Verification',type:'m'},
+      {label:'Hardness Survey',type:'m'}
+    ],
+    cert:'31',certLabel:'EN 10204 3.1',
+    note:'Amine service (NACE RP0175) -- PWHT mandatory for CS welds to prevent stress corrosion cracking. Hardness control required.'
+  }
+};
+
+/* =========================================================
+   GRADE LOVs
+========================================================= */
+var GRADES={
+  A106:['Gr A','Gr B','Gr C'],
+  A53:['Gr A','Gr B'],
+  A333:['Gr 1','Gr 3','Gr 6','Gr 7','Gr 8','Gr 9'],
+  A524:['Gr I','Gr II'],
+  A671:['Gr CC60','Gr CF65','Gr CF70','Gr CF65W','Gr CF70W'],
+  A672:['Gr A45','Gr B60','Gr B65','Gr C65','Gr C70'],
+  A312:['TP304','TP304L','TP304H','TP316','TP316L','TP316H','TP317','TP317L','TP321','TP321H','TP347','TP347H','TP348','TP310S'],
+  A358:['Gr 304','Gr 304L','Gr 316','Gr 316L','Gr 317L','Gr 321','Gr 347'],
+  A376:['TP304H','TP316H','TP321H','TP347H'],
+  A335:['P1','P2','P5','P5b','P5c','P9','P11','P12','P15','P21','P22','P91','P92','P911'],
+  A790:['UNS S31803 (Duplex 2205)','UNS S32205 (Duplex 2205)','UNS S32550 (Super Duplex)','UNS S32750 (Super Duplex 2507)','UNS S32760 (Super Duplex Zeron 100)','UNS S32101 (Lean Duplex)'],
+  A928:['UNS S31803','UNS S32205','UNS S32750'],
+  B619:['UNS N06625 (Alloy 625)','UNS N08825 (Alloy 825)','UNS N06022 (Alloy C-22)','UNS N10276 (Alloy C-276)','UNS N06059 (Alloy 59)'],
+  B622:['UNS N06625 (Alloy 625)','UNS N08825 (Alloy 825)','UNS N10276 (Alloy C-276)','UNS N06455 (Alloy C-4)','UNS N06200 (Alloy C-2000)'],
+  B161:['UNS N02200 (Nickel 200)','UNS N02201 (Nickel 201)'],
+  B165:['UNS N04400 (Monel 400)'],
+  B167:['UNS N06600 (Alloy 600)','UNS N06601 (Alloy 601)'],
+  API5L:['Gr B','X42','X46','X52','X56','X60','X65','X70','X80'],
+  'EN10216-1':['P195TR1','P195TR2','P235TR1','P235TR2','P265TR1','P265TR2'],
+  'EN10216-2':['P195GH','P235GH','P265GH','P355GH','16Mo3','13CrMo4-5','10CrMo9-10','11CrMo9-10','X10CrMoVNb9-1'],
+  'EN10216-4':['P215NL','P265NL','P355NL1','P355NL2','13MnNi6-3','15NiMn6'],
+  'EN10216-5':['1.4301 (304)','1.4306 (304L)','1.4307 (304L)','1.4401 (316)','1.4404 (316L)','1.4432 (316L)','1.4435 (316L)','1.4571 (316Ti)','1.4462 (Duplex 2205)'],
+  'EN10217-2':['P235GH TC1','P265GH TC1','P355GH TC1','P355GH TC2','16Mo3 TC1','16Mo3 TC2','13CrMo4-5 TC2','10CrMo9-10 TC2'],
+  'EN10208-2':['L245NB','L245MB','L290NB','L290MB','L360NB','L360MB','L415NB','L415MB','L450NB','L450MB','L485NB','L485MB'],
+  B280:['C12200 -- ACR Grade'],
+  B88:['Type K -- Hardest Wall','Type L -- Medium Wall','Type M -- Thin Wall','Type DWV']
+};
+
+/* =========================================================
+   LENGTH RANGES
+========================================================= */
+var LEN_RANGE={
+  A106:{SRL:'4.8-7.3 m per ASTM A106',DRL:'10.7-13.4 m (min avg 35 ft) per ASTM A106',FIX6:'6 m fixed -- specify on PO',FIX12:'12 m fixed -- specify on PO',CUT:'As specified +/-6 mm',APPROX:'As specified +/-500 mm'},
+  A53:{SRL:'4.8-7.3 m per ASTM A53',DRL:'10.7-13.4 m per ASTM A53',FIX6:'6 m fixed',FIX12:'12 m fixed',CUT:'As specified',APPROX:'As specified +/-500 mm'},
+  A333:{SRL:'4.8-7.3 m',DRL:'10.7-13.4 m',FIX6:'6 m fixed',FIX12:'12 m fixed',CUT:'As specified'},
+  A312:{SRL:'4.8-7.3 m (mill practice)',DRL:'9.1-13.7 m (mill practice)',FIX6:'6 m standard SS stock',FIX12:'12 m SS stock',CUT:'As specified +/-6 mm -- critical for SS fabrication'},
+  A335:{SRL:'4.8-7.3 m',DRL:'10.7-13.4 m',FIX6:'6 m fixed',FIX12:'12 m fixed',CUT:'As specified'},
+  A790:{SRL:'4.8-7.3 m',DRL:'9.1-13.7 m',FIX6:'6 m standard Duplex stock',CUT:'As specified +/-6 mm'},
+  A928:{SRL:'4.8-7.3 m',DRL:'9.1-13.7 m',FIX6:'6 m',CUT:'As specified'},
+  A358:{SRL:'4.8-7.3 m',DRL:'9.1-13.7 m',FIX6:'6 m standard large bore SS',CUT:'As specified'},
+  B622:{SRL:'4.8-7.3 m (Nickel alloy mill)',FIX6:'6 m',CUT:'As specified'},
+  API5L:{SRL:'R1: up to 8.19 m per API 5L Table 12',DRL:'R2: 8.19-14.63 m / R3: 11.58-14.63 m',FIX6:'6 m fixed',FIX12:'12 m fixed',FIX18:'18 m -- large bore SAW by agreement',APPROX:'Per API 5L Table 12 +/-500 mm'},
+  'EN10216-1':{SRL:'4.8-12 m (mill practice)',FIX6:'6 m',FIX12:'12 m',CUT:'Per EN 10216 Table 7 tolerance'},
+  'EN10216-2':{SRL:'4.8-12 m',FIX6:'6 m',FIX12:'12 m',CUT:'Per EN 10216 Table 7'},
+  'EN10216-4':{SRL:'4.8-12 m',FIX6:'6 m',FIX12:'12 m',CUT:'Per EN 10216 Table 7'},
+  'EN10217-2':{SRL:'6-12 m',FIX6:'6 m',FIX12:'12 m',CUT:'Per EN 10217 tolerance table'},
+  'EN10208-2':{SRL:'8-12 m typical',DRL:'12-18 m large bore SAW',FIX12:'12 m standard',FIX18:'18 m large bore by agreement',APPROX:'+/-500 mm'},
+  DEFAULT:{SRL:'4.8-7.3 m (mill practice)',DRL:'9.1-13.7 m (mill practice)',FIX6:'6 m',FIX12:'12 m',CUT:'As specified',APPROX:'As specified'}
+};
+
+/* =========================================================
+   DESIGN STANDARD RULES
+========================================================= */
+var DS_RULES={
+  A106:{warn:['B31.12'],warnMsg:{'B31.12':'A106 under B31.12 -- CE less than 0.43 and Material Performance Factor (Hf) required. Nelson Chart per API RP 941.'},lock:['DNVF101','ISO13623','EN14161','AWWA','NFPA13'],lockMsg:'A106 not applicable for pipeline/offshore/fire/water standards.'},
+  A53:{warn:['B31.8','B31.12'],warnMsg:{'B31.8':'A53 under B31.8 limited to gathering/distribution only.','B31.12':'A53 under B31.12 -- apply Hf factor and CE restriction.'},lock:['DNVF101','ISO13623','EN14161','EN13480'],lockMsg:'A53 not applicable for offshore, international pipeline, or European industrial piping.'},
+  A333:{warn:['B31.4','B31.8'],warnMsg:{'B31.4':'A333 low-temp spec -- verify service temp envelope.','B31.8':'A333 applicable to low-temp gathering lines only.'},lock:['DNVF101'],lockMsg:'A333 not used for offshore/subsea -- use API 5L for DNV-ST-F101.'},
+  A312:{warn:['B31.1'],warnMsg:{'B31.1':'A312 under B31.1 -- limited use, verify allowable stress and JE factor.'},lock:['B31.4','B31.8','DNVF101','ISO13623','EN14161','AWWA','NFPA13'],lockMsg:'A312 SS not applicable for pipeline, offshore, fire, or water standards.'},
+  A335:{lock:['B31.4','B31.8','B31.5','B31.9','DNVF101','ISO13623','EN14161','AWWA','NFPA13','RCCM'],lockMsg:'A335 alloy steel for high-temp power/process piping only.'},
+  A790:{warn:['B31.3'],warnMsg:{'B31.3':'A790 Duplex -- NACE MR0175/ISO 15156 mandatory for sour service.'},lock:['B31.1','B31.4','B31.8','B31.5','B31.9','B31.12','AWWA','NFPA13'],lockMsg:'A790 Duplex not applicable for power, pipeline, utility, or hydrogen standards.'},
+  API5L:{warn:['B31.3','B31.12'],warnMsg:{'B31.3':'API 5L under B31.3 -- pipeline/process interfaces only.','B31.12':'API 5L under B31.12 -- hydrogen embrittlement evaluation required.'},lock:['B31.1','B31.5','B31.9','EN13480','SECIII','RCCM','AWWA','NFPA13'],lockMsg:'API 5L not applicable for power, refrigeration, building, nuclear, or fire/water standards.'},
+  'EN10216-2':{lock:['B31.1','B31.3','B31.4','B31.8','B31.12','DNVF101','ISO13623','AWWA','NFPA13','SECIII'],lockMsg:'EN 10216-2 applicable under EN 13480, EN 14161, or ISO 15649 only.'},
+  'EN10208-2':{lock:['B31.1','B31.3','B31.5','B31.9','B31.12','EN13480','SECIII','RCCM','AWWA','NFPA13'],lockMsg:'EN 10208-2 applicable under EN 14161 and ISO 13623 only.'},
+  B619:{lock:['B31.4','B31.8','B31.9','DNVF101','ISO13623','EN14161','AWWA','NFPA13'],lockMsg:'Nickel alloy welded pipe (B619) not applicable for pipeline, offshore, fire, or water standards. B31.3 or EN 13480 for process service.',warn:['B31.12'],warnMsg:{'B31.12':'Nickel alloys under B31.12 -- hydrogen embrittlement risk. Avoid unless specifically qualified. Verify per B31.12 Appendix.'}},
+  B622:{lock:['B31.4','B31.8','B31.9','DNVF101','ISO13623','EN14161','AWWA','NFPA13'],lockMsg:'Nickel alloy seamless pipe (B622) not applicable for pipeline, offshore, fire, or water standards.',warn:['B31.12'],warnMsg:{'B31.12':'Nickel alloys under B31.12 -- hydrogen embrittlement risk. Verify embrittlement resistance before specifying.'}},
+  B280:{lock:['B31.1','B31.3','B31.4','B31.8','B31.12','DNVF101','ISO13623','EN13480','EN14161','SECIII','RCCM'],lockMsg:'Copper ACR tube (B280) applicable under ASME B31.5 (refrigeration) only.'},
+  B88:{lock:['B31.1','B31.3','B31.4','B31.8','B31.12','DNVF101','ISO13623','EN13480','EN14161','SECIII','RCCM'],lockMsg:'Copper water tube (B88) applicable under ASME B31.9 (building services) or AWWA only.'}
+};
+
+/* SS / CS / PIPELINE spec arrays */
+var SS_SPECS=['A312','A358','A376','A790','A928','EN10216-5','B619','B622','B161','B165','B167'];
+var CS_SPECS=['A106','A53','A333','A524','A671','A672','A335'];
+var PIPELINE=['API5L','EN10208-2'];
+var EN_SPECS=['EN10216-1','EN10216-2','EN10216-4','EN10217-2'];
+var COPPER_SPECS=['B280','B88'];
+/* =========================================================
+   HELPERS
+========================================================= */
+function g(id){return document.getElementById(id);}
+function show(id,yes){var el=g(id);if(el)el.style.display=yes?'':'none';}
+function showBadge(id,yes){var el=g(id);if(el)el.style.display=yes?'inline-flex':'none';}
+function setRS(id,txt){var el=g(id);if(el){el.style.display=txt?'flex':'none';el.textContent=txt||'';}}
+function setCls(el){
+  if(typeof el==='string')el=g(el);
+  if(!el)return;
+  ['s-warn','s-lock','s-auto','s-ok','s-error'].forEach(function(c){el.classList.remove(c);});
+  for(var i=1;i<arguments.length;i++)if(arguments[i])el.classList.add(arguments[i]);
+}
+
+/* =========================================================
+   TAB SWITCHING
+========================================================= */
+function switchTab(i){
+  var tabs=document.querySelectorAll('.tab');
+  var panels=document.querySelectorAll('.panel');
+  tabs.forEach(function(t,j){t.classList.toggle('active',i===j);});
+  panels.forEach(function(p,j){p.classList.toggle('active',i===j);});
+}
+
+/* =========================================================
+   MAIN CHANGE HANDLER
+========================================================= */
+function onChg(){
+  var nps=g('f-nps').value, sch=g('f-sch').value;
+  var spec=g('f-spec').value, mfg=g('f-mfg').value;
+  var dstd=g('f-dstd').value, coat=g('f-coat').value;
+  var svc=g('f-svc').value, lentype=g('f-lentype').value;
+  var grade=g('f-grade').value;
+  var mat=g('f-mat').value;
+
+  doMatFilter(mat);
+  doWT(nps,sch,spec);
+  doGrades(spec);
+  doScheduleWarn(sch,spec);
+  doLength(spec,lentype);
+  doMfgFilter(spec,mfg);
+  doEF(nps,spec,mfg);
+  doDimStd(spec);
+  doDesignStd(spec,mfg,dstd);
+  doJE(mfg,dstd);
+  doPSL(spec,dstd,svc,mat);
+  doCoatStd(coat);
+  doCoatAdvisory(spec,svc,coat);
+  doHeatTreatment(spec,mfg,grade);
+  doTestReq(svc);
+  doSvcWarn(spec,svc,dstd);
+  updateRulePanel(spec,mfg,svc,dstd,grade);
+}
+
+/* =========================================================
+   WALL THICKNESS
+========================================================= */
+function doWT(nps,sch,spec){
+  var isS=SS_SPECS.indexOf(spec)>=0;
+  var tbl=isS?DIM19:DIM;
+  var block=g('wt-block'),ph=g('wt-ph');
+  var odFallback=DIM[nps]?DIM[nps].OD:'--';
+  if(nps&&sch&&tbl[nps]&&tbl[nps].s&&tbl[nps].s[sch]){
+    var d=tbl[nps].s[sch];
+    g('wt-od').textContent=tbl[nps].OD||odFallback;
+    g('wt-wt').textContent=d.wt;g('wt-id').textContent=d.id;
+    g('wt-std-lbl').textContent=isS?'ASME B36.19M':'ASME B36.10M';
+    block.style.display='block';ph.style.display='none';showBadge('wt-badge',true);
+  } else if(nps&&sch&&DIM[nps]&&DIM[nps].s[sch]){
+    var d2=DIM[nps].s[sch];
+    g('wt-od').textContent=DIM[nps].OD;g('wt-wt').textContent=d2.wt;g('wt-id').textContent=d2.id;g('wt-std-lbl').textContent='ASME B36.10M';
+    block.style.display='block';ph.style.display='none';showBadge('wt-badge',true);
+  } else {block.style.display='none';ph.style.display='block';showBadge('wt-badge',false);}
+}
+
+/* =========================================================
+   SCHEDULE WARNING
+========================================================= */
+function doScheduleWarn(sch,spec){
+  var isSsch=/^SCH \d+S$/.test(sch||'');
+  var isCS=CS_SPECS.indexOf(spec)>=0;
+  if(isSsch&&isCS&&spec){
+    setRS('sch-rule','S-schedules (10S/40S/80S) are ASME B36.19M for SS/Nickel alloy -- not applicable for CS specs. Use standard SCH.');
+    setCls('f-sch','s-warn');showBadge('sch-badge',true);
+  } else {setRS('sch-rule','');setCls('f-sch');showBadge('sch-badge',false);}
+}
+
+/* =========================================================
+   GRADE LOV
+========================================================= */
+/* =========================================================
+   MATERIAL -> SPEC FILTER (Gap A/B fix)
+========================================================= */
+function doMatFilter(mat){
+  var specSel=g('f-spec');
+  var groups=specSel.querySelectorAll('optgroup');
+  groups.forEach(function(grp){
+    var grpMats=(grp.getAttribute('data-mat')||'').split(' ');
+    var applicable=!mat||grpMats.indexOf(mat)>=0;
+    /* Grey out entire group if not applicable */
+    grp.style.color=applicable?'':'#B4B2A9';
+    grp.style.background=applicable?'':'#F5F6F7';
+    Array.from(grp.options||grp.querySelectorAll('option')).forEach(function(opt){
+      if(!applicable){
+        opt.disabled=true;
+        opt.style.color='#B4B2A9';
+      } else {
+        opt.disabled=false;
+        opt.style.color='';
+      }
+    });
+  });
+  /* EN10216-5 (SS seamless) special case inside CS EN group */
+  var enGroup=specSel.querySelector('optgroup[label="Carbon Steel Seamless -- EN"]');
+  if(enGroup){
+    Array.from(enGroup.querySelectorAll('option')).forEach(function(opt){
+      var isSSgrade=opt.value==='EN10216-5';
+      if(mat==='CS'&&isSSgrade){opt.disabled=true;opt.style.color='#B4B2A9';}
+      else if(mat==='SS'&&!isSSgrade){opt.disabled=true;opt.style.color='#B4B2A9';}
+      else if(mat==='SS'&&isSSgrade){
+        opt.disabled=false;opt.style.color='';
+        /* Also un-grey parent group */
+        enGroup.style.color='';enGroup.style.background='';
+      }
+    });
+  }
+  /* If current spec selection is now disabled -- clear it */
+  var curSpec=specSel.value;
+  if(curSpec){
+    var curOpt=specSel.querySelector('option[value="'+curSpec+'"]');
+    if(curOpt&&curOpt.disabled){
+      specSel.value='';
+      /* Also clear downstream grade */
+      doGrades('');
+      showBadge('spec-badge',!!mat);
+      setRS('spec-rule',mat?'Material changed -- previous spec cleared as it does not match '+mat+' category.':'');
+    }
+  }
+  /* Update spec badge */
+  showBadge('spec-badge',!!mat);
+  if(mat){
+    var matLabels={'CS':'Carbon Steel','SS':'Stainless Steel','ALLOY':'Alloy Steel',
+      'DUPLEX':'Duplex/Super Duplex','NICKEL':'Nickel Alloy','API5L_MAT':'Line Pipe (API 5L)',
+      'EN_PIPE_MAT':'EN Pipeline Steel','COPPER':'Copper'};
+    setRS('spec-rule','Showing specs for '+( matLabels[mat]||mat)+' only. Non-applicable groups are greyed out.');
+  } else {
+    setRS('spec-rule','');
+  }
+}
+
+function doGrades(spec){
+  var sel=g('f-grade');
+  var grades=GRADES[spec]||[];
+  if(!spec||!grades.length){
+    sel.innerHTML='<option value="">-- Select Spec first --</option>';
+    sel.disabled=true;
+    setCls('f-grade','s-lock');
+    showBadge('grade-badge',false);
+    showBadge('grade-lock-badge',true);
+    setRS('grade-rule','Select Material Specification above to load applicable grades.');
+    return;
+  }
+  var prevVal=sel.value;
+  sel.innerHTML='<option value="">-- Select grade --</option>';
+  grades.forEach(function(gr){
+    var o=document.createElement('option');
+    o.value=gr;o.textContent=gr;
+    sel.appendChild(o);
+  });
+  sel.disabled=false;
+  setCls('f-grade','s-ok');
+  showBadge('grade-badge',true);
+  showBadge('grade-lock-badge',false);
+  setRS('grade-rule','');
+  if(prevVal&&grades.indexOf(prevVal)>=0)sel.value=prevVal;
+  else sel.value='';
+}
+
+/* =========================================================
+   LENGTH
+========================================================= */
+function doLength(spec,lentype){
+  var tbl=LEN_RANGE[spec]||LEN_RANGE.DEFAULT;
+  var range=lentype?tbl[lentype]:'';
+  g('f-lenrange').value=range||'';
+  showBadge('lenrange-badge',!!range);
+  var isPipeline=PIPELINE.indexOf(spec)>=0;
+  setRS('len-rule',isPipeline?'Pipeline spec -- length type critical for installation planning. DRL reduces field welds.':'');
+  showBadge('len-badge',isPipeline);
+}
+
+/* =========================================================
+   MANUFACTURING FILTER
+========================================================= */
+function doMfgFilter(spec,mfg){
+  var hardRules={A106:'SMLS only -- A106 is inherently seamless per ASTM definition.',A335:'SMLS only -- A335 alloy steel is seamless.',A358:'EFW only -- A358 is inherently electric fusion welded (large bore SS).',A376:'SMLS only -- A376 is seamless austenitic SS.',B622:'Seamless drawn only.',B280:'Seamless drawn (ACR copper) only.'};
+  var warnRules={A53:'ERW and SMLS permitted. CW (continuous weld) not for pressure service.',A790:'SMLS and EFW permitted -- verify duplex welding procedure and PWHT.',A928:'ERW only -- A928 is inherently ERW duplex pipe.',API5L:'SMLS, ERW, and SAW all permitted per API 5L.',B619:'Welded pipe -- EFW or ERW per B619.'};
+  if(hardRules[spec]){setRS('mfg-rule',hardRules[spec]);setCls('f-mfg','s-warn');showBadge('mfg-badge',true);}
+  else if(warnRules[spec]){setRS('mfg-rule',warnRules[spec]);setCls('f-mfg');showBadge('mfg-badge',true);}
+  else{setRS('mfg-rule','');setCls('f-mfg');showBadge('mfg-badge',false);}
+}
+
+/* =========================================================
+   END FINISH
+========================================================= */
+function doEF(nps,spec,mfg){
+  var msgs=[];
+  var lb=mfg==='SAW'||mfg==='EFW';
+  var small=['1/8"','1/4"','3/8"','1/2"','3/4"','1"','1-1/4"','1-1/2"'].indexOf(nps)>=0;
+  if(lb)msgs.push('SAW/EFW: BE is the hard rule (ASME B16.25). TE and GE non-standard for large bore welded pipe.');
+  if(spec==='API5L')msgs.push('API 5L: BE per API 5L bevel geometry (30 deg +/-5 deg) -- distinct from ASME B16.25 (37.5 deg).');
+  if(small&&(spec==='A106'||spec==='A333'))msgs.push('NPS 1-1/2 and under + A106/A333: PE only -- THD not permitted per spec.');
+  if(small&&spec==='A53')msgs.push('NPS 1-1/2 and under + A53: PE or THD permitted. THD supplied with coupling.');
+  if(msgs.length){setRS('ef-rule',msgs.join(' | '));setCls('f-end','s-warn');showBadge('ef-badge',true);showBadge('ef-err',false);}
+  else{setRS('ef-rule','');setCls('f-end');showBadge('ef-badge',false);showBadge('ef-err',false);}
+}
+
+/* =========================================================
+   DIMENSION STANDARD
+========================================================= */
+function doDimStd(spec){
+  var sel=g('f-dimstd');
+  if(CS_SPECS.indexOf(spec)>=0){
+    sel.value='B36.10M';setCls('f-dimstd','s-auto');showBadge('dim-badge',true);
+    setRS('dim-ok-rule','B36.10M auto-confirmed -- CS specs dimensioned per ASME B36.10M.');
+  } else if(SS_SPECS.indexOf(spec)>=0){
+    sel.value='B36.19M';setCls('f-dimstd','s-auto');showBadge('dim-badge',true);
+    setRS('dim-ok-rule','B36.19M auto-confirmed -- SS/Duplex specs dimensioned per ASME B36.19M (S-schedules).');
+  } else if(PIPELINE.indexOf(spec)>=0){
+    sel.value='B36.10M';setCls('f-dimstd','s-auto');showBadge('dim-badge',true);
+    setRS('dim-ok-rule','B36.10M confirmed -- API 5L pipe dimensioned per B36.10M / ISO 4200.');
+  } else if(EN_SPECS.indexOf(spec)>=0){
+    sel.value='EN10220';setCls('f-dimstd','s-auto');showBadge('dim-badge',true);
+    setRS('dim-ok-rule','EN 10220 auto-confirmed -- EN specs dimensioned per EN 10220.');
+  } else if(COPPER_SPECS.indexOf(spec)>=0){
+    sel.value='';setCls('f-dimstd','s-auto');showBadge('dim-badge',true);
+    setRS('dim-ok-rule','Copper tube dimensions per ASTM B88 (water) or ASTM B280 (ACR) -- not B36.10M or B36.19M.');
+  } else {setCls('f-dimstd','s-auto');showBadge('dim-badge',false);setRS('dim-ok-rule','');}
+}
+
+/* =========================================================
+   DESIGN STANDARD RULES
+========================================================= */
+function doDesignStd(spec,mfg,dstd){
+  var rule=DS_RULES[spec];
+  setCls('f-dstd');showBadge('ds-badge',false);showBadge('ds-lock-badge',false);
+  setRS('ds-rule','');setRS('ds-lock-rule','');
+  if(!rule)return;
+  if(rule.warn&&dstd&&rule.warn.indexOf(dstd)>=0){
+    setCls('f-dstd','s-warn');showBadge('ds-badge',true);
+    setRS('ds-rule',rule.warnMsg[dstd]||'');
+  }
+  if(rule.lock&&dstd&&rule.lock.indexOf(dstd)>=0){
+    setCls('f-dstd','s-error');showBadge('ds-lock-badge',true);
+    setRS('ds-lock-rule',rule.lockMsg||'Standard not applicable for this material spec.');
+  }
+  if((mfg==='SAW'||mfg==='EFW')&&dstd==='B31.1'){
+    setCls('f-dstd','s-warn');showBadge('ds-badge',true);
+    var existing=g('ds-rule').textContent;
+    setRS('ds-rule',(existing?existing+' | ':'')+'SAW/EFW under B31.1 requires additional weld examination per B31.1 Appendix A.');
+  }
+}
+
+/* =========================================================
+   JOINT EFFICIENCY
+========================================================= */
+function doJE(mfg,dstd){
+  var jeMap={SMLS:'E = 1.0',ERW:'E = 0.85',SAW:'E = 0.80 to 1.0 (confirm per design std)',EFW:'E = 0.85',DRAWN:'E = 1.0'};
+  var jeNote={ERW:'ERW joint efficiency E=0.85 reduces allowable pressure -- verify wall thickness calculation.',EFW:'EFW joint efficiency E=0.85 applies -- 100% weld RT/UT required under B31.3 and Section III.',SAW:'SAW efficiency varies by standard and examination level -- confirm with piping spec.'};
+  var jeVal=jeMap[mfg]||'';
+  g('f-je').value=jeVal;
+  showBadge('je-badge',!!mfg);
+  setRS('je-rule',mfg?jeNote[mfg]||'':'');
+  if(mfg==='ERW'||mfg==='EFW')setCls('f-je','s-warn');
+  else setCls('f-je');
+}
+
+/* =========================================================
+   PSL
+========================================================= */
+function doPSL(spec,dstd,svc,mat){
+  var sel=g('f-psl');
+  var isAPI=spec==='API5L'||mat==='API5L_MAT';
+  var isDNV=dstd==='DNVF101';
+  sel.disabled=!isAPI;
+  setCls('f-psl',isAPI?(isDNV?'s-error':'s-ok'):'s-lock');
+  showBadge('psl-lock-badge',!isAPI);
+  showBadge('psl-err-badge',isAPI&&isDNV);
+  setRS('psl-lock-rule',!isAPI?'PSL applies to API 5L only.':'');
+  setRS('psl-err-rule',isAPI&&isDNV?'PSL 2 is MANDATORY for DNV-ST-F101 offshore/subsea. PSL 1 not acceptable.':'');
+  if(isAPI&&isDNV&&sel.value==='PSL1')sel.value='PSL2';
+}
+
+/* =========================================================
+   COATING STANDARD
+========================================================= */
+function doCoatStd(coat){
+  var sel=g('f-cstd');
+  var isNone=!coat||coat==='NONE';
+  sel.disabled=isNone;
+  setCls('f-cstd',isNone?'s-lock':'');
+  showBadge('cstd-badge',isNone&&coat==='NONE');
+  setRS('cstd-rule',isNone?'Select a coating type to enable coating standard.':'');
+  if(isNone)sel.value='';
+}
+
+/* =========================================================
+   HEAT TREATMENT (spec-driven) -- KEY NEW FUNCTION
+========================================================= */
+function doHeatTreatment(spec,mfg,grade){
+  var sel=g('f-ht');
+  var rule=HT_RULES[spec];
+  if(!rule){
+    setCls('f-ht','s-auto');showBadge('ht-hard-badge',false);showBadge('ht-auto-badge',false);showBadge('ht-warn-badge',false);
+    setRS('ht-rule','');sel.value='';return;
+  }
+  var r;
+  if(spec==='A335'){r=(grade==='P91'||grade==='P92')?rule.P91:rule.standard;}
+  else if(spec==='API5L'){var psl=g('f-psl').value;r=psl==='PSL2'?rule.PSL2:rule.PSL1;}
+  else if(spec==='A106'){r=mfg?rule.default:rule.default;}
+  else if(rule.value){r=rule;}
+  else{r=rule.default||rule;}
+  if(!r){setCls('f-ht','s-auto');setRS('ht-rule','');return;}
+
+  sel.value=r.value||'';
+  if(r.type==='hard'){
+    setCls('f-ht','s-error');showBadge('ht-hard-badge',true);showBadge('ht-auto-badge',false);showBadge('ht-warn-badge',false);
+    setRS('ht-rule',r.note||'');
+    sel.disabled=true;
+  } else if(r.type==='auto'){
+    setCls('f-ht','s-auto');showBadge('ht-hard-badge',false);showBadge('ht-auto-badge',true);showBadge('ht-warn-badge',false);
+    setRS('ht-rule',r.note||'');
+    sel.disabled=false;
+  } else {
+    setCls('f-ht','s-warn');showBadge('ht-hard-badge',false);showBadge('ht-auto-badge',false);showBadge('ht-warn-badge',true);
+    setRS('ht-rule',r.note||'');
+    sel.disabled=false;
+  }
+}
+
+/* =========================================================
+   TEST REQUIREMENTS (service-driven) -- KEY NEW FUNCTION
+========================================================= */
+function doTestReq(svc){
+  var key=svc||'GEN';
+  var rule=TEST_RULES[key]||TEST_RULES.GEN;
+  var box=g('test-mandatory-box');
+  box.innerHTML='';
+  if(rule.mandatory&&rule.mandatory.length){
+    box.className='multi-tag-box '+(key!=='GEN'?'hard-locked':'auto-populated');
+    rule.mandatory.forEach(function(t){
+      var span=document.createElement('span');
+      span.className='mtag '+(t.type==='m'?'mtag-hard':'mtag-opt');
+      span.textContent=t.label;
+      box.appendChild(span);
+    });
+    showBadge('test-auto-badge',key==='GEN');
+    showBadge('test-hard-badge',key!=='GEN');
+    setRS('test-rule',rule.note||'');
+  } else {
+    box.className='multi-tag-box';
+    box.innerHTML='<span class="mtag-empty">Select service requirement to populate</span>';
+    showBadge('test-auto-badge',false);showBadge('test-hard-badge',false);
+    setRS('test-rule','');
+  }
+  if(rule.cert){
+    var certSel=g('f-cert');certSel.value=rule.cert;
+    setCls('f-cert','s-auto');showBadge('cert-auto-badge',true);
+    setRS('cert-rule','Mill cert auto-suggested: '+rule.certLabel+' based on service requirements.');
+  } else {
+    setCls('f-cert','s-auto');showBadge('cert-auto-badge',false);setRS('cert-rule','');
+  }
+}
+
+/* =========================================================
+   COATING ADVISORY (Gaps G + M)
+========================================================= */
+function doCoatAdvisory(spec,svc,coat){
+  var msgs=[];
+  var ssSpecs=['A312','A358','A376','A790','A928','EN10216-5'];
+  var nickSpecs=['B619','B622','B161','B165','B167'];
+  var copperSpecs=['B280','B88'];
+  if(ssSpecs.indexOf(spec)>=0&&coat&&coat!=='NONE'){
+    msgs.push('Advisory: External coating on SS pipe is uncommon in process service. Verify project specification requirement before selecting.');
+  }
+  if(nickSpecs.indexOf(spec)>=0&&coat&&coat!=='NONE'){
+    msgs.push('Advisory: Nickel alloy pipe does not typically require external coating. Confirm if coating is genuinely required by project spec.');
+  }
+  if(copperSpecs.indexOf(spec)>=0&&coat&&coat!=='NONE'){
+    msgs.push('Advisory: External coating not applicable for copper tube (B280/B88). Verify if lining was intended instead.');
+  }
+  if((svc==='OFFSHORE'||svc==='SOUR')&&(!coat||coat==='NONE')){
+    msgs.push('Advisory: External anti-corrosion coating is typically mandatory for offshore and buried pipeline service. Consider FBE, 3LPE, or 3LPP per ISO 21809.');
+  }
+  if(svc==='SOUR'&&(!coat||coat==='NONE')){
+    msgs.push('Advisory: Sour service pipelines typically require external coating for corrosion protection. Consider FBE or 3LPE.');
+  }
+  if(svc==='WATER'&&(!coat||coat==='NONE')){
+    msgs.push('Advisory: Potable water pipe typically requires internal lining (CML or Epoxy) per AWWA C205/C210. Check lining field.');
+  }
+  if(svc==='OFFSHORE'&&coat&&['FBE','3LPE','3LPP'].indexOf(coat)<0&&coat!=='NONE'){
+    msgs.push('Advisory: For offshore subsea pipeline, 3LPE, 3LPP, or Concrete Weight Coating (CWC) per ISO 21809 is typically specified. Verify coating selection.');
+  }
+  var coatWarnEl=document.getElementById('coat-advisory');
+  if(!coatWarnEl){
+    var coatField=g('f-coat').parentNode;
+    coatWarnEl=document.createElement('div');
+    coatWarnEl.id='coat-advisory';
+    coatWarnEl.className='rule-strip rs-warn';
+    coatField.appendChild(coatWarnEl);
+  }
+  if(msgs.length){
+    coatWarnEl.style.display='flex';
+    coatWarnEl.textContent=msgs.join(' | ');
+  } else {
+    coatWarnEl.style.display='none';
+    coatWarnEl.textContent='';
+  }
+}
+
+function doSvcWarn(spec,svc,dstd){
+  var msgs=[];
+  if(svc==='SOUR'&&['A790','A928'].indexOf(spec)<0)msgs.push('Sour service -- verify NACE MR0175/ISO 15156 compliance. Consider duplex (A790) for high H2S environments.');
+  if(svc==='H2'&&['B622','B619','A335'].indexOf(spec)>=0)msgs.push('Hydrogen service -- B31.12: this material class has embrittlement risk. Verify Nelson Chart per API RP 941 before proceeding.');
+  if(svc==='NUCLEAR'&&['SECIII','RCCM'].indexOf(dstd)<0)msgs.push('Nuclear service -- design standard should be ASME Section III or RCC-M.');
+  if(svc==='OFFSHORE'&&['DNVF101','ISO13623'].indexOf(dstd)<0)msgs.push('Offshore service -- design standard should be DNV-ST-F101 or ISO 13623.');
+  if(svc==='CRYO'&&['A312','A358','A376','A333'].indexOf(spec)<0)msgs.push('Cryogenic service -- austenitic SS (A312/A358) or ASTM A333 Gr 8 (nickel steel) typically specified. Verify impact toughness at design temperature.');
+  if(svc==='HF'&&['A106','A53'].indexOf(spec)<0)msgs.push('HF acid service -- carbon steel (A106/A53) with controlled hardness (HB max 200) typically specified per NACE RP0294.');
+  if(svc==='AMINE'&&CS_SPECS.indexOf(spec)<0)msgs.push('Amine service -- carbon steel is standard but PWHT of all welds is mandatory to prevent stress corrosion cracking.');
+  if(svc==='CO2'&&['B622','B619'].indexOf(spec)>=0)msgs.push('CO2 service -- nickel alloys generally resistant but verify partial pressure and temperature for corrosion rate assessment per ISO 27913.');
+  setRS('svc-rule',msgs.join(' | '));showBadge('svc-badge',msgs.length>0);
+  setCls('f-svc',msgs.length?'s-warn':'');
+}
+
+/* =========================================================
+   RULE SUMMARY PANEL -- KEY NEW FUNCTION
+========================================================= */
+function updateRulePanel(spec,mfg,svc,dstd,grade){
+  var body=g('rp-body');
+  if(!spec&&!svc){
+    body.innerHTML='<div class="rp-empty-msg">Select material specification and service<br>to see auto-populated rules here</div>';
+    return;
+  }
+  var html='';
+
+  if(spec){
+    html+='<div class="rp-section"><div class="rp-sec-title">Material spec rules</div>';
+
+    var htRule=HT_RULES[spec];
+    var htR=htRule?(spec==='A335'?(grade==='P91'||grade==='P92'?htRule.P91:htRule.standard):(htRule.value?htRule:htRule.default)):null;
+    if(htR){
+      var htCls=htR.type==='hard'?'hard':(htR.type==='auto'?'auto':'warn');
+      html+='<div class="rp-row '+htCls+'"><span class="rp-label">Heat treatment</span><span class="rp-value">'+htR.label+'</span><span class="rp-note">'+htR.note+'</span></div>';
+    }
+
+    var dimStd='';var dimNote='';
+    if(CS_SPECS.indexOf(spec)>=0){dimStd='ASME B36.10M';dimNote='Auto-confirmed for CS spec family.';}
+    else if(SS_SPECS.indexOf(spec)>=0||['A312','A358','A376'].indexOf(spec)>=0){dimStd='ASME B36.19M';dimNote='Auto-confirmed for SS/Duplex spec family (S-schedules).';}
+    else if(PIPELINE.indexOf(spec)>=0){dimStd='ASME B36.10M / ISO 4200';dimNote='Default for API 5L pipeline pipe.';}
+    else if(EN_SPECS.indexOf(spec)>=0){dimStd='EN 10220';dimNote='Auto-confirmed for EN spec family.';}
+    if(dimStd)html+='<div class="rp-row auto"><span class="rp-label">Dimension standard</span><span class="rp-value">'+dimStd+'</span><span class="rp-note">'+dimNote+'</span></div>';
+
+    var jeMap2={SMLS:'E = 1.0 (Seamless)',ERW:'E = 0.85 (ERW -- reduce allowable)',SAW:'E = 0.80-1.0 (SAW -- confirm per std)',EFW:'E = 0.85 (EFW -- 100% weld exam req)',DRAWN:'E = 1.0 (Seamless drawn)'};
+    if(mfg&&jeMap2[mfg])html+='<div class="rp-row '+(mfg==='ERW'||mfg==='EFW'?'warn':'auto')+'"><span class="rp-label">Joint efficiency</span><span class="rp-value">'+jeMap2[mfg]+'</span></div>';
+
+    html+='</div>';
+  }
+
+  if(svc){
+    var key=svc||'GEN';
+    var sr=TEST_RULES[key]||TEST_RULES.GEN;
+    html+='<div class="rp-section"><div class="rp-sec-title">Service-driven rules</div>';
+
+    if(sr.mandatory&&sr.mandatory.length){
+      var testHtml=sr.mandatory.map(function(t){
+        return '<span class="rp-tag '+(t.type==='m'?'rp-tag-m':'rp-tag-s')+'">'+t.label+'</span>';
+      }).join('');
+      html+='<div class="rp-row '+(key!=='GEN'?'hard':'auto')+'"><span class="rp-label">Mandatory test requirements ('+sr.mandatory.length+')</span><span class="rp-value" style="line-height:1.8">'+testHtml+'</span><span class="rp-note">'+sr.note+'</span></div>';
+    }
+
+    if(sr.certLabel)html+='<div class="rp-row auto"><span class="rp-label">Mill cert requirement</span><span class="rp-value">'+sr.certLabel+'</span><span class="rp-note">Auto-suggested from service requirements.</span></div>';
+
+    var svcNotes={
+    GEN:'Standard service. Hydrostatic test per material spec. EN 10204 3.1 cert.',
+    SOUR:'NACE MR0175/ISO 15156 governs. Hardness HRC max 22. PWHT mandatory. HIC + SSC tests required.',
+    H2:'B31.12 applies. Nelson Chart (API RP 941) mandatory. CE less than 0.43. HB max 250.',
+    NUCLEAR:'ASME Section III or RCC-M. Full traceability to heat and lot required. EN 10204 3.2.',
+    OFFSHORE:'DNV-ST-F101. PSL2 mandatory for API 5L. CVN + CTOD + AUT weld. EN 10204 3.2 cert.',
+    LT:'CVN at design temperature. A333 grades preferred for CS low temp. N+T heat treatment.',
+    HT:'Elevated temp tensile required. A106/A335 grades per temperature range. ASME B31.1/B31.3.',
+    CRYO:'Below -196 deg C. A333 Gr 8 or SS (A312) typically specified. CVN at -196 deg C.',
+    CO2:'ISO 27913. Internal corrosion evaluation. Corrosion inhibitor compatibility required.',
+    HF:'NACE RP0294. HB max 200. Carbon steel with controlled chemistry. Full traceability.',
+    AMINE:'NACE RP0175. PWHT mandatory for all CS welds. Hardness control required.',
+    FIRE:'NFPA 13/14. Hydrostatic test. Galvanized or FBE coating typical.',
+    REFRIG:'ASME B31.5. Hydrostatic + pneumatic leak test. Copper (B280) or CS (A106).',
+    WATER:'AWWA / EN 806. NSF 61 potability cert mandatory. CML or epoxy lining typical.'
+  };
+    if(svcNotes[svc])html+='<div class="rp-row warn"><span class="rp-label">Key service requirement</span><span class="rp-value" style="font-size:11px;font-weight:400">'+svcNotes[svc]+'</span></div>';
+
+    html+='</div>';
+  }
+
+  if(dstd&&spec){
+    var rule=DS_RULES[spec];
+    if(rule){
+      var isWarn=rule.warn&&rule.warn.indexOf(dstd)>=0;
+      var isLock=rule.lock&&rule.lock.indexOf(dstd)>=0;
+      if(isWarn||isLock){
+        html+='<div class="rp-section"><div class="rp-sec-title">Design standard compatibility</div>';
+        if(isLock)html+='<div class="rp-row conflict"><span class="rp-label">CONFLICT</span><span class="rp-value">'+dstd+' is not applicable for '+spec+'</span><span class="rp-note">'+rule.lockMsg+'</span></div>';
+        if(isWarn&&!isLock)html+='<div class="rp-row warn"><span class="rp-label">Warning</span><span class="rp-value">'+dstd+' with '+spec+'</span><span class="rp-note">'+(rule.warnMsg[dstd]||'')+'</span></div>';
+        html+='</div>';
+      }
+    }
+  }
+
+  if(!html)html='<div class="rp-empty-msg">No auto-rules triggered yet.<br>Select spec and service to populate.</div>';
+  body.innerHTML=html;
+}
+/* =========================================================
+   LIVE DB LOV REFRESH + MATERIAL CODE SAVE & DISPLAY
+   ========================================================= */
+var API_BASE = "http://localhost:8000";
+
+var SELECT_TO_PAYLOAD = {
+  "f-nps": "nps",
+  "f-sch": "sch",
+  "f-mat": "mat",
+  "f-spec": "spec",
+  "f-grade": "grade",
+  "f-mfg": "mfg",
+  "f-end": "end",
+  "f-lentype": "lentype",
+  "f-ht": "ht",
+  "f-dstd": "dstd",
+  "f-dimstd": "dimstd",
+  "f-psl": "psl",
+  "f-svc": "svc",
+  "f-test-add": "test",
+  "f-cert": "cert",
+  "f-coat": "coat",
+  "f-cstd": "cstd",
+  "f-lin": "lin"
+};
+
+function apiHeaders(extra) {
+  var h = Object.assign({ Accept: "application/json" }, extra || {});
+  try {
+    var tok = localStorage.getItem("token");
+    if (tok) h.Authorization = "Bearer " + tok;
+  } catch (e) {}
+  return h;
+}
+
+async function refreshFieldLov(fieldId) {
+  var el = document.getElementById(fieldId);
+  if (!el) return;
+
+  var prevVal = el.value;
+  var url = API_BASE + "/api/lov?field=" + encodeURIComponent(fieldId) + "&_ts=" + Date.now();
+  var resp = await fetch(url, { method: "GET", cache: "no-store", headers: apiHeaders() });
+  if (!resp.ok) return;
+
+  var items = await resp.json();
+  if (!Array.isArray(items)) return;
+
+  if (typeof fillSelect === "function") {
+    fillSelect(fieldId, items);
+  } else {
+    el.innerHTML = '<option value="">-- Select --</option>';
+    items.forEach(function (it) {
+      var opt = document.createElement("option");
+      opt.value = it.value || "";
+      opt.textContent = it.label || it.value || "";
+      el.appendChild(opt);
+    });
+  }
+
+  if (prevVal && Array.prototype.some.call(el.options, function (o) { return o.value === prevVal; })) {
+    el.value = prevVal;
+  }
+}
+
+function collectCurrentSelection() {
+  var payload = {};
+  Object.keys(SELECT_TO_PAYLOAD).forEach(function (elId) {
+    refreshFieldLov(fieldId).catch(function(){});
+    var key = SELECT_TO_PAYLOAD[elId];
+    var el = document.getElementById(elId);
+    var raw = el && el.value ? String(el.value).trim() : "";
+    payload[key] = raw || null;
+  });
+  return payload;
+}
+
+function showGeneratedMaterialCode(result) {
+  var code =
+    (result && (result.material_code || result.code || (result.record && result.record.material_code))) ||
+    "";
+
+  var hdCode = document.getElementById("hd-code");
+  if (hdCode && code) {
+    hdCode.hidden = false;
+    hdCode.textContent = "Code " + code;
+  }
+
+  var mcHost = document.getElementById("mc-host");
+  if (mcHost) {
+    var rules = (result && result.rules) || {};
+    var warns = rules.warnings || [];
+    var confs = rules.conflicts || [];
+    mcHost.innerHTML =
+      '<div class="rp-section">' +
+      '<div class="rp-sec-title">Generated Material Code</div>' +
+      '<div class="rp-row ok">' +
+      '<span class="rp-label">Database Record (' + code.length + "/40 chars)</span>" +
+      '<span class="rp-value" style="user-select:all">' + (code || "--") + "</span>" +
+      "</div>" +
+      (warns.length ? '<div class="rp-row warn"><span class="rp-label">Warnings</span><span class="rp-note">' + warns.join(" | ") + "</span></div>" : "") +
+      (confs.length ? '<div class="rp-row conflict"><span class="rp-label">Conflicts</span><span class="rp-note">' + confs.join(" | ") + "</span></div>" : "") +
+      "</div>";
+  }
+
+  document.dispatchEvent(new CustomEvent("materialcode", { detail: { code: code, raw: result } }));
+}
+
+async function saveMaterialCodeToDb() {
+  var payload = collectCurrentSelection();
+  var resp = await fetch(API_BASE + "/api/material-codes", {
+    method: "POST",
+    cache: "no-store",
+    headers: apiHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(payload)
+  });
+
+  var data = await resp.json().catch(function () { return {}; });
+  if (!resp.ok) {
+    return {
+      ok: false,
+      status: resp.status,
+      data: {
+        detail: {
+          errors: [data.detail && data.detail.message ? data.detail.message : (data.detail || "Failed to save material code.")]
+        }
+      }
+    };
+  }
+
+  showGeneratedMaterialCode(data);
+  var finalCode = data.material_code || (data.record && data.record.material_code) || "";
+  return {
+    ok: true,
+    status: resp.status,
+    code: finalCode,
+    data: {
+      created: Boolean(data.saved),
+      code: finalCode,
+      item: { item_code: finalCode }
+    }
+  };
+}
+
+window.MaterialCode = {
+  save: saveMaterialCodeToDb,
+  refresh: function () {
+    var mcHost = document.getElementById("mc-host");
+    if (mcHost) mcHost.innerHTML = "";
+    var hdCode = document.getElementById("hd-code");
+    if (hdCode) {
+      hdCode.hidden = true;
+      hdCode.textContent = "";
+    }
+  }
+};
+
+document.addEventListener("DOMContentLoaded", function () {
+  Object.keys(SELECT_TO_PAYLOAD).forEach(function (fieldId) {
+    var el = document.getElementById(fieldId);
+    if (!el || el.tagName !== "SELECT") return;
+    el.addEventListener("mousedown", function () {
+      if (!el.disabled) refreshFieldLov(fieldId).catch(function () {});
+    });
+  });
+});
+
+/* =========================================================
+   RESET
+========================================================= */
+function doReset(){
+  var ids=['f-nps','f-sch','f-mat','f-spec','f-mfg','f-svc','f-lentype','f-end','f-dstd','f-dimstd','f-psl','f-ht','f-coat','f-cstd','f-lin','f-cert','f-test-add'];
+  ids.forEach(function(id){
+    var el=g(id);if(!el)return;
+    el.value='';el.disabled=false;
+    ['s-warn','s-lock','s-error','s-auto','s-ok'].forEach(function(c){el.classList.remove(c);});
+  });
+  var specSel=g('f-spec');
+  if(specSel){
+    specSel.querySelectorAll('optgroup').forEach(function(grp){
+      grp.style.color='';grp.style.background='';
+      Array.from(grp.querySelectorAll('option')).forEach(function(opt){
+        opt.disabled=false;opt.style.color='';
+      });
+    });
+  }
+  var ca=document.getElementById('coat-advisory');
+  if(ca){ca.style.display='none';ca.textContent='';}
+  var gradeSel=g('f-grade');
+  gradeSel.innerHTML='<option value="">-- Select Spec first --</option>';
+  gradeSel.disabled=true;
+  gradeSel.className='s-lock';
+  showBadge('grade-badge',false);
+  showBadge('grade-lock-badge',false);
+  setRS('grade-rule','Select Material Specification above to load applicable grades.');
+  g('grade-rule').style.display='flex';
+  g('f-dimstd').classList.add('s-auto');
+  g('f-psl').classList.add('s-lock');g('f-psl').disabled=true;
+  g('f-cstd').classList.add('s-lock');g('f-cstd').disabled=true;
+  g('f-ht').classList.add('s-auto');g('f-ht').disabled=false;
+  g('f-cert').classList.add('s-auto');
+  g('f-lenrange').value='';g('f-je').value='';
+  g('wt-block').style.display='none';g('wt-ph').style.display='block';
+  g('test-mandatory-box').className='multi-tag-box';
+  g('test-mandatory-box').innerHTML='<span class="mtag-empty">Select service requirement to populate</span>';
+  document.querySelectorAll('.badge').forEach(function(el){el.style.display='none';});
+  showBadge('psl-lock-badge',true);
+  document.querySelectorAll('.rule-strip').forEach(function(el){el.style.display='none';el.textContent='';});
+  g('psl-lock-rule').style.display='flex';g('psl-lock-rule').textContent='PSL applies to API 5L only.';
+  g('cstd-rule').style.display='flex';g('cstd-rule').textContent='Select a coating type to enable.';
+  g('rp-body').innerHTML='<div class="rp-empty-msg">Select material specification and service<br>to see auto-populated rules here</div>';
+  g('empty-state').style.display='flex';g('res-content').style.display='none';
+  if(typeof window.resetSearchConditions==='function')window.resetSearchConditions();
+}
+
+doReset();
+</script>
+<script>
+/* =========================================================
+   PAGE CONTROLLER (v7): navigation rail, views, status, draft, role, sign out
+========================================================= */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var put=function(id,t){var e=$(id);if(e)e.textContent=t;};
+var rows=[].slice.call(document.querySelectorAll('#atbl tbody tr'));
+var CATS=['all','sizing','material','standards','additional'];
+var TITLE={all:'Master',sizing:'Sizing',material:'Material',standards:'Standards',additional:'Additional'};
+var DESC={
+  all:'All attributes for the pipe item',
+  sizing:'Nominal size, wall thickness and length',
+  material:'Material category, specification, grade, process and heat treatment',
+  standards:'End finish, design standard, dimension standard, joint efficiency and PSL',
+  additional:'Service, test requirements, certification, coating and lining'
+};
+var MANDATORY_ATTRS=[
+  {ctl:'f-nps',label:'Nominal pipe size (NPS)'},
+  {ctl:'f-sch',label:'Schedule'},
+  {ctl:'f-lentype',label:'Length type'},
+  {ctl:'f-spec',label:'Material specification'},
+  {ctl:'f-grade',label:'Grade'},
+  {ctl:'f-mfg',label:'Manufacturing process'},
+  {ctl:'f-end',label:'End finish'},
+  {ctl:'f-dstd',label:'Design standard'}
+];
+var CONDITIONS=[
+  {value:'=',label:'='},
+  {value:'contains',label:'contains'},
+  {value:'start with',label:'start with'},
+  {value:'end with',label:'end with'}
+];
+var AUTO_IDS=['f-ht','f-dimstd','f-je','f-lenrange','f-cert'];
+var DRAFT_KEY='pm_draft_v1';
+var DRAFT_IDS=['f-mat','f-spec','f-grade','f-nps','f-sch','f-mfg','f-lentype','f-end','f-dstd','f-svc','f-coat','f-cstd','f-lin','f-test-add'];
+var view='master',cur='all',savedAt='',mc=null,toastTimer=null,readOnly=false;
+
+function toast(msg,err){var t=$('toast');t.textContent=msg;t.className='on'+(err?' err':'');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className='';},3600);}
+function clock(t){return new Date(t||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+
+/* ---------- who is signed in (name + role) ---------- */
+function readUser(){
+  var name='',role='',raw=null,tok=null;
+  try{raw=localStorage.getItem('user');}catch(e){}
+  if(raw){
+    try{var u=JSON.parse(raw);
+      if(u&&typeof u==='object'){name=u.username||u.name||u.email||u.user||'';role=u.role||u.user_role||'';}
+      else name=String(u);
+    }catch(e){name=raw;}
+  }
+  try{var rr=localStorage.getItem('role');if(rr)role=rr;}catch(e){}
+  try{tok=localStorage.getItem('token');}catch(e){}
+  if(tok&&tok.split('.').length===3){
+    try{var p=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+      if(!role)role=p.role||(p.roles&&p.roles[0])||'';
+      if(!name)name=p.username||p.name||p.sub||'';
+    }catch(e){}
+  }
+  return{name:String(name||'').slice(0,60),role:String(role||'').trim()};
+}
+function renderWho(){
+  var u=readUser(),role=u.role.replace(/[_-]+/g,' ')||'User';
+  put('who-role',role);
+  var n=$('who-name');if(n){n.textContent=u.name;n.hidden=!u.name;}
+  var src=u.name||u.role||'U',w=src.split(/[\s._@-]+/).filter(Boolean);
+  put('who-av',((w[0]||'U').charAt(0)+(w.length>1?w[1].charAt(0):'')).toUpperCase());
+  $('who').title='Signed in'+(u.name?' as '+u.name:'')+' · Role: '+role;
+  readOnly=u.role.toLowerCase()==='viewer';
+  var b=$('btn-submit');b.disabled=readOnly;b.title=readOnly?'Your role (Viewer) cannot submit items.':'';
+}
+
+/* ---------- row helpers ---------- */
+function ctlId(tr){return tr.getAttribute('data-ctl');}
+function ctlEl(tr){var c=ctlId(tr);return(c==='wt'||c==='tests')?null:$(c);}
+function filled(tr){
+  var c=ctlId(tr);
+  if(c==='wt')return $('wt-block').style.display==='block';
+  if(c==='tests')return !!$('test-mandatory-box').querySelector('.mtag');
+  var e=$(c);return !!(e&&e.value);
+}
+function vis(s){return s.style.display==='flex'&&s.textContent.replace(/\s/g,'')!=='';}
+function rowState(tr){
+  var el=ctlEl(tr),req=tr.getAttribute('data-req')==='1',f=filled(tr),c=ctlId(tr);
+  var auto=(c==='wt'||c==='tests'||AUTO_IDS.indexOf(c)>=0);
+  var strips=[].slice.call(tr.querySelectorAll('.rule-strip'));
+  var conflict=strips.some(function(s){return s.classList.contains('rs-error')&&vis(s);})||!!(el&&el.classList.contains('s-error'));
+  var warn=strips.some(function(s){return s.classList.contains('rs-warn')&&vis(s);})||!!(el&&el.classList.contains('s-warn'));
+  var locked=!!(el&&el.disabled);
+  if(conflict)return{key:'conflict',label:'Conflict',filled:f};
+  if(!f&&req)return{key:'required',label:'Required',filled:f};
+  if(warn)return{key:'warning',label:'Warning',filled:f};
+  if(!f)return locked?{key:'locked',label:'Locked',filled:f}:auto?{key:'pending',label:'Pending',filled:f}:{key:'optional',label:'Optional',filled:f};
+  if(locked)return{key:'locked',label:'Locked',filled:f};
+  if(auto)return{key:'auto',label:'Auto',filled:f};
+  return{key:'complete',label:'Complete',filled:f};
+}
+
+/* ---------- navigation ---------- */
+function expand(yes){$('nav-master').setAttribute('aria-expanded',yes?'true':'false');$('sub-master').hidden=!yes;}
+function renderCrumbs(){
+  var box=$('crumbs');box.textContent='';
+  var parts=view==='search'?['Item Master','Search']:['Item Master','Master'].concat(cur==='all'?[]:[TITLE[cur]]);
+  parts.forEach(function(p,i){
+    if(i){var s=document.createElement('span');s.className='sep';s.textContent='›';s.setAttribute('aria-hidden','true');box.appendChild(s);}
+    var last=i===parts.length-1,e=document.createElement(last?'b':'span');e.textContent=p;
+    if(last)e.setAttribute('aria-current','page');box.appendChild(e);
+  });
+}
+function mark(el,on){el.classList.toggle('active',on);if(on)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}
+function renderNav(){
+  var m=view==='master',nm=$('nav-master');
+  mark(nm,m&&cur==='all');nm.classList.toggle('on-path',m&&cur!=='all');
+  [].forEach.call(document.querySelectorAll('.sub-item'),function(b){mark(b,m&&b.getAttribute('data-cat')===cur);});
+  mark($('nav-search'),view==='search');
+  renderCrumbs();
+}
+function closeDrawer(){document.body.classList.remove('rail-open');}
+function setView(v,focusHead){
+  view=v;
+  $('view-master').hidden=v!=='master';$('view-search').hidden=v!=='search';
+  renderNav();closeDrawer();
+  if(v==='search')renderFilters();
+  if(focusHead)$(v==='master'?'view-title':'sview-title').focus();
+}
+function setCat(c,focusHead){
+  cur=c;
+  rows.forEach(function(r){r.style.display=(c==='all'||r.getAttribute('data-cat')===c)?'':'none';});
+  put('view-title',TITLE[c]);put('view-desc',DESC[c]);put('tbl-title',c==='all'?'All attributes':TITLE[c]+' attributes');
+  var i=CATS.indexOf(c);$('btn-prev').disabled=i<=0;$('btn-next').disabled=i>=CATS.length-1;
+  if(c!=='all')expand(true);
+  setView('master',focusHead);
+}
+function step(d){var i=CATS.indexOf(cur)+d;if(i>=0&&i<CATS.length)setCat(CATS[i]);}
+function focusRow(tr){
+  if(tr.style.display==='none')setCat(tr.getAttribute('data-cat'));
+  tr.scrollIntoView({block:'center'});
+  tr.classList.add('flash');setTimeout(function(){tr.classList.remove('flash');},1500);
+  var e=ctlEl(tr);if(e&&!e.disabled)e.focus();
+}
+
+/* ---------- search view conditions & filters ---------- */
+function createConditionRow(colVal,condVal,inputVal){
+  var row=document.createElement('div');
+  row.className='sf-row';
+
+  var colSel=document.createElement('select');
+  colSel.className='sf-select sf-col';
+  colSel.setAttribute('aria-label','Mandatory attribute column');
+  var defCol=document.createElement('option');
+  defCol.value='';
+  defCol.textContent='Column';
+  colSel.appendChild(defCol);
+  MANDATORY_ATTRS.forEach(function(a){
+    var o=document.createElement('option');
+    o.value=a.ctl;
+    o.textContent=a.label;
+    if(a.ctl===colVal)o.selected=true;
+    colSel.appendChild(o);
+  });
+
+  var condSel=document.createElement('select');
+  condSel.className='sf-select sf-cond';
+  condSel.setAttribute('aria-label','Condition');
+  CONDITIONS.forEach(function(c){
+    var o=document.createElement('option');
+    o.value=c.value;
+    o.textContent=c.label;
+    if(c.value===(condVal||'='))o.selected=true;
+    condSel.appendChild(o);
+  });
+
+  var valWrap=document.createElement('div');
+  valWrap.className='sf-val-wrap';
+  var valInp=document.createElement('input');
+  valInp.type='text';
+  valInp.className='sf-input sf-val';
+  valInp.placeholder='Value';
+  valInp.setAttribute('aria-label','Value');
+  valInp.value=inputVal||'';
+  valWrap.appendChild(valInp);
+
+  var delBtn=document.createElement('button');
+  delBtn.type='button';
+  delBtn.className='sf-del';
+  delBtn.title='Remove condition';
+  delBtn.setAttribute('aria-label','Remove condition');
+  delBtn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+  delBtn.addEventListener('click',function(){
+    var container=$('sf-rows');
+    if(container.children.length>1){
+      row.remove();
+    } else {
+      colSel.value='';
+      condSel.value='=';
+      valInp.value='';
+    }
+    renderFilters();
+  });
+
+  row.appendChild(colSel);
+  row.appendChild(condSel);
+  row.appendChild(valWrap);
+  row.appendChild(delBtn);
+  return row;
+}
+
+function resetSearchConditions(){
+  var container=$('sf-rows');
+  if(!container)return;
+  container.innerHTML='';
+  container.appendChild(createConditionRow('','=',''));
+  var enr=$('s-enriched');
+  if(enr)enr.checked=false;
+  renderFilters();
+}
+
+function getSearchCriteria(){
+  var rowsEl=[].slice.call(document.querySelectorAll('#sf-rows .sf-row'));
+  return rowsEl.map(function(r){
+    var colEl=r.querySelector('.sf-col');
+    var condEl=r.querySelector('.sf-cond');
+    var valEl=r.querySelector('.sf-val');
+    var col=colEl?colEl.value:'';
+    var opt=colEl&&colEl.selectedIndex>0?colEl.options[colEl.selectedIndex].textContent:'';
+    var cond=condEl?condEl.value:'=';
+    var val=valEl?valEl.value.trim():'';
+    return{col:col,label:opt,cond:cond,val:val};
+  }).filter(function(item){return item.col||item.val;});
+}
+
+function renderFilters(){
+  var box=$('fchips');if(!box)return;
+  box.textContent='';
+  var mode=$('s-enriched')&&$('s-enriched').checked?'Enriched':'Existing';
+  var mChip=document.createElement('span');
+  mChip.className='fchip';
+  mChip.innerHTML='<span>Mode:</span><b>'+mode+'</b>';
+  box.appendChild(mChip);
+
+  getSearchCriteria().forEach(function(item){
+    var c=document.createElement('span');c.className='fchip';
+    var k=document.createElement('span');k.textContent=(item.label||'Attribute')+' '+item.cond;
+    var v=document.createElement('b');v.textContent=item.val||'(any)';
+    c.appendChild(k);c.appendChild(v);box.appendChild(c);
+  });
+}
+
+function matchesCondition(actual,cond,target){
+  var a=String(actual||'').toLowerCase();
+  var t=String(target||'').toLowerCase();
+  if(!t)return true;
+  if(cond==='=')return a===t;
+  if(cond==='contains')return a.indexOf(t)>=0;
+  if(cond==='start with')return a.indexOf(t)===0;
+  if(cond==='end with')return a.lastIndexOf(t)===a.length-t.length&&a.length>=t.length;
+  return a===t;
+}
+
+function runSearch(){
+  renderFilters();
+  if(typeof window.doSearch==='function'){window.doSearch();return;}
+  var criteria=getSearchCriteria();
+  var empty=$('empty-state');
+  var content=$('res-content');
+  var curVals={};
+  MANDATORY_ATTRS.forEach(function(a){
+    var el=$(a.ctl);
+    curVals[a.ctl]=el&&el.value?el.value:'';
+  });
+  var hasAnyVal=Object.keys(curVals).some(function(k){return !!curVals[k];});
+  empty.style.display='none';
+  content.style.display='block';
+
+  var allMatch=!criteria.length||criteria.every(function(cr){
+    return matchesCondition(curVals[cr.col]||'',cr.cond,cr.val);
+  });
+
+  if(!hasAnyVal&&!criteria.length){
+    content.innerHTML='<div class="no-res">No matching items found. Enter a condition value or fill mandatory attributes in Master.</div>';
+    return;
+  }
+
+  if(!allMatch){
+    content.innerHTML='<div class="no-res">No matching items found for the selected condition(s).</div>';
+    return;
+  }
+
+  var mode=$('s-enriched')&&$('s-enriched').checked?'Enriched':'Existing';
+  var summaryParts=MANDATORY_ATTRS.map(function(a){
+    return '<tr><td>'+a.label+'</td><td>'+(curVals[a.ctl]||'<span style="color:var(--mute)">--</span>')+'</td></tr>';
+  }).join('');
+
+  content.innerHTML=
+    '<div class="res-top"><span class="res-title">'+mode+' Catalogue Match</span><span class="res-count">1 item</span></div>'+
+    '<div class="dtbl-wrap"><table class="dtbl"><thead><tr><th>Mandatory Attribute</th><th>Current Value</th></tr></thead><tbody>'+summaryParts+'</tbody></table></div>';
+}
+
+window.resetSearchConditions=resetSearchConditions;
+
+/* ---------- refresh everything that is derived ---------- */
+function refresh(){
+  var req=0,reqOk=0,warn=0,conf=0;
+  var per={};CATS.slice(1).forEach(function(c){per[c]={req:0,miss:0,conf:0};});
+  rows.forEach(function(tr){
+    var s=rowState(tr),cat=tr.getAttribute('data-cat'),isReq=tr.getAttribute('data-req')==='1';
+    if(isReq){req++;tr.classList.add('req');per[cat].req++;if(s.filled)reqOk++;else per[cat].miss++;}
+    if(s.key==='conflict'){conf++;per[cat].conf++;}
+    if(s.key==='warning')warn++;
+    tr.classList.toggle('is-warn',s.key==='warning');tr.classList.toggle('is-conflict',s.key==='conflict');
+    var cell=tr.querySelector('.c-st'),sp=cell.firstChild;
+    if(!sp){sp=document.createElement('span');cell.appendChild(sp);}
+    sp.className='st st-'+s.key;sp.textContent=s.label;
+  });
+  put('req-count',reqOk+' of '+req);
+
+  CATS.slice(1).forEach(function(c){
+    var b=$('nb-'+c),d=per[c],n=d.miss+d.conf;if(!b)return;
+    b.className='nbadge';b.textContent='';b.removeAttribute('aria-label');b.removeAttribute('title');
+    if(n){var m=n+(n===1?' item needs':' items need')+' attention';b.classList.add('warn');b.textContent=n;b.setAttribute('aria-label',m);b.title=m;}
+    else if(d.req){b.classList.add('ok');b.textContent='✓';b.setAttribute('aria-label','Mandatory attributes complete');b.title='Mandatory attributes complete';}
+  });
+
+  var v=function(id){var e=$(id);return e&&e.value?e.value:'';};
+  var nps=v('f-nps'),rest=[v('f-spec'),v('f-grade'),v('f-sch'),v('f-mfg'),v('f-end')].filter(Boolean),t=$('item-title');
+  if(nps||rest.length){t.textContent=(nps?nps+' ':'')+'PIPE'+(rest.length?' '+rest.join(' '):'');t.classList.remove('blank');}
+  else{t.textContent='No item selected yet';t.classList.add('blank');}
+  var code=mc&&mc.code?mc.code:'',hc=$('hd-code');
+  hc.hidden=!code;hc.textContent=code?'Code '+code:'';
+  put('saved-at',savedAt?'Saved '+savedAt:'');
+  return{conf:conf,warn:warn,req:req,reqOk:reqOk};
+}
+
+/* ---------- draft ---------- */
+function saveDraft(){
+  var v={};DRAFT_IDS.forEach(function(id){var e=$(id);if(e&&e.value)v[id]=e.value;});
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({t:Date.now(),v:v}));}
+  catch(e){toast('This browser would not save the draft.',true);return;}
+  savedAt=clock();refresh();toast('Draft saved.');
+}
+function restoreDraft(){
+  var raw=null;try{raw=localStorage.getItem(DRAFT_KEY);}catch(e){}
+  if(!raw)return;var d;try{d=JSON.parse(raw);}catch(e){return;}
+  if(!d||!d.v)return;
+  DRAFT_IDS.forEach(function(id){var e=$(id);if(!e||!d.v[id])return;e.value=d.v[id];e.dispatchEvent(new Event('change',{bubbles:true}));});
+  savedAt=clock(d.t);refresh();toast('Draft restored.');
+}
+
+/* ---------- submit ---------- */
+window.MaterialCode = window.MaterialCode || {};
+window.MaterialCode.save = function() {
+  var fieldIds = [
+    'f-mat','f-spec','f-grade','f-nps','f-sch','f-mfg',
+    'f-lentype','f-end','f-dstd','f-ht','f-dimstd','f-je',
+    'f-lenrange','f-cert','f-svc','f-coat','f-cstd','f-lin','f-test-add'
+  ];
+  var attributes = {};
+  fieldIds.forEach(function(id) {
+    var el = document.getElementById(id);
+    attributes[id] = el ? (el.value || '') : '';
+  });
+
+  var payload = {
+    attributes: attributes,
+    short_description: ($('item-title') ? $('item-title').textContent.trim() : ''),
+    long_description: ($('long-desc') ? $('long-desc').textContent.trim() : '')
+  };
+
+  return fetch('http://localhost:8000/api/catalogue', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(function(resp) {
+    return resp.text().then(function(txt) {
+      var data = {};
+      try { data = txt ? JSON.parse(txt) : {}; } catch (e) { data = { detail: txt }; }
+      return { ok: resp.ok, status: resp.status, data: data };
+    });
+  });
+};
+
+function submit(){
+  if(readOnly){toast('Your role (Viewer) cannot submit items.',true);return;}
+  refresh();
+  if(view!=='master')setView('master');
+  var missing=rows.filter(function(r){return r.getAttribute('data-req')==='1'&&!filled(r);});
+  var bad=rows.filter(function(r){return rowState(r).key==='conflict';});
+  if(missing.length){toast('Fill the '+plural(missing.length,'mandatory attribute')+' marked * first.',true);focusRow(missing[0]);return;}
+  if(bad.length){toast('Resolve the '+plural(bad.length,'rule conflict')+' first.',true);focusRow(bad[0]);return;}
+  var b=$('btn-submit');b.disabled=true;
+  window.MaterialCode.save().then(function(res){
+    b.disabled=readOnly;
+    if(res&&res.ok){
+      savedAt=clock();
+      try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+      refresh();
+      toast('Saved to catalogue.');
+    }else{
+      var det=res&&res.data&&res.data.detail;
+      toast(det&&det.errors?det.errors.join(' '):(res&&res.status===401?'Sign in again to submit.':'Could not submit.'),true);
+    }
+  }).catch(function(err){
+    b.disabled=readOnly;
+    toast('Cannot reach the server. '+(err&&err.message?err.message:err),true);
+  });
+}
+/* ---------- right column tabs ---------- */
+var TABS=['text','rules'];
+function showTab(k){TABS.forEach(function(t){var on=t===k;$('rt-'+t).setAttribute('aria-selected',on?'true':'false');$('pane-'+t).classList.toggle('on',on);});}
+
+/* ---------- navigation rail ---------- */
+function setRail(c){
+  $('rail').classList.toggle('collapsed',c);
+  var t=$('rail-toggle'),l=c?'Expand navigation':'Collapse navigation';
+  t.setAttribute('aria-expanded',String(!c));t.setAttribute('aria-label',l);t.title=l;
+  try{localStorage.setItem('pm_rail',c?'1':'0');}catch(e){}
+}
+
+/* ---------- wiring ---------- */
+function wrap(name,after){
+  var o=window[name];if(typeof o!=='function')return;
+  window[name]=function(){var r=o.apply(this,arguments);after.apply(this,arguments);return r;};
+}
+wrap('onChg',function(){refresh();});
+wrap('doReset',function(){
+  savedAt='';try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+  if(window.MaterialCode)window.MaterialCode.refresh();
+  refresh();if(view==='search')renderFilters();
+});
+(function(){
+  var o=window.fillDropdowns,done=false;if(typeof o!=='function')return;
+  window.fillDropdowns=function(){o.apply(this,arguments);if(!done){done=true;restoreDraft();}refresh();};
+})();
+rows.forEach(function(tr){var e=ctlEl(tr);if(e)e.addEventListener('change',refresh);});
+document.addEventListener('materialcode',function(ev){mc=ev.detail;refresh();});
+
+$('nav-master').addEventListener('click',function(){
+  if(view==='master'&&cur==='all')expand($('sub-master').hidden);else{expand(true);setCat('all',true);}
+});
+[].forEach.call(document.querySelectorAll('.sub-item'),function(b){b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'),true);});});
+$('nav-search').addEventListener('click',function(){setView('search',true);});
+$('rail-toggle').addEventListener('click',function(){setRail(!$('rail').classList.contains('collapsed'));});
+$('btn-menu').addEventListener('click',function(){document.body.classList.toggle('rail-open');});
+$('rail-bd').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+$('btn-signout').addEventListener('click',function(){
+  try{localStorage.removeItem('token');localStorage.removeItem('user');localStorage.removeItem('role');}catch(e){}
+  location.href='login.html';
+});
+
+TABS.forEach(function(k,i){
+  var b=$('rt-'+k);
+  b.addEventListener('click',function(){showTab(k);});
+  b.addEventListener('keydown',function(e){
+    var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;
+    if(j>=0&&j<TABS.length){showTab(TABS[j]);$('rt-'+TABS[j]).focus();e.preventDefault();}
+  });
+});
+$('btn-prev').addEventListener('click',function(){step(-1);});
+$('btn-next').addEventListener('click',function(){step(1);});
+$('btn-draft').addEventListener('click',saveDraft);
+$('btn-submit').addEventListener('click',submit);
+
+$('s-add-cond').addEventListener('click',function(){
+  $('sf-rows').appendChild(createConditionRow('','=',''));
+  renderFilters();
+});
+$('s-run').addEventListener('click',runSearch);
+$('s-reset').addEventListener('click',function(){
+  resetSearchConditions();
+  $('empty-state').style.display='flex';
+  $('res-content').style.display='none';
+});
+$('s-enriched').addEventListener('change',renderFilters);
+$('sf-rows').addEventListener('change',renderFilters);
+
+var wasCollapsed=false;try{wasCollapsed=localStorage.getItem('pm_rail')==='1';}catch(e){}
+setRail(wasCollapsed);
+resetSearchConditions();
+renderWho();
+setCat('all');
+refresh();
+})();
+function buildSummaryLongText(maxChars) {
+  var limit = maxChars || 4000;
+  var rows = [];
+
+  document.querySelectorAll("#atbl tbody tr[data-ctl]").forEach(function (tr) {
+    var ctlId = tr.getAttribute("data-ctl");
+    var attCell = tr.querySelector(".c-att");
+    if (!attCell) return;
+
+    var label = attCell.textContent.replace(/\*/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    var value = "";
+
+    if (ctlId === "wt") {
+      var wtBlock = document.getElementById("wt-block");
+      if (wtBlock && wtBlock.style.display !== "none") {
+        var parts = [];
+        [["OD", "wt-od"], ["WT", "wt-wt"], ["ID", "wt-id"]].forEach(function (pair) {
+          var el = document.getElementById(pair[1]);
+          var txt = el ? el.textContent.trim() : "";
+          if (txt && txt !== "--") parts.push(pair[0] + "=" + txt);
+        });
+        value = parts.join(" | ");
+      }
+    } else {
+      var el = document.getElementById(ctlId);
+      if (!el) return;
+      if (el.tagName === "SELECT") {
+        if (el.disabled || !el.value) return;
+        var opt = el.options[el.selectedIndex];
+        var txt = opt ? (opt.textContent || opt.value || "").trim() : "";
+        if (!txt || /^--\s*(select|general)/i.test(txt)) return;
+        value = txt;
+      } else {
+        var val = (el.value || "").trim();
+        if (!val) return;
+        value = val;
+      }
+    }
+
+    if (value) {
+      rows.push({
+        label: label,
+        value: value.replace(/\s+/g, " ").toUpperCase()
+      });
+    }
+  });
+
+  if (!rows.length) return "";
+
+  var maxLen = rows.reduce(function (m, r) {
+    return Math.max(m, r.label.length);
+  }, 0);
+
+  return rows
+    .map(function (r) {
+      return r.label.padEnd(maxLen, " ") + "\t: " + r.value;
+    })
+    .join("\n")
+    .slice(0, limit);
+}
+
+function renderSummaryLongText() {
+  var summaryPane =
+    document.querySelector('[data-pane="summary"]') ||
+    document.getElementById("pane-summary") ||
+    document.getElementById("tab-summary") ||
+    document.querySelector(".rpane.on") ||
+    document.querySelector(".rpane");
+
+  if (!summaryPane) return;
+
+  var host = document.getElementById("summary-longtext-host");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "summary-longtext-host";
+    summaryPane.appendChild(host);
+  }
+
+  var text = buildSummaryLongText(4000);
+  var safeText = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  host.innerHTML =
+    '<div class="longtext-meta">' +
+    '<span>LONG DESCRIPTION</span>' +
+    '<span class="longtext-cnt">' + text.length + " / 4000 chars</span>" +
+    "</div>" +
+    '<pre class="longtext-box">' + (safeText || "-- Select attributes to build long text --") + "</pre>";
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  renderSummaryLongText();
+  document.addEventListener("change", function () {
+    setTimeout(renderSummaryLongText, 0);
+  });
+  document.addEventListener("input", function () {
+    setTimeout(renderSummaryLongText, 0);
+  });
+});
+</script>
+</body>
+</html>
