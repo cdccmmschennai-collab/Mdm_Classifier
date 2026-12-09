@@ -551,7 +551,7 @@ function fillSelect(id,items){var s=document.getElementById(id);if(!s)return;
   p.appendChild(o);});}
 function fillDropdowns(data){Object.keys(data||{}).forEach(function(id){fillSelect(id,data[id]);});
  if(typeof doMatFilter==='function'&&data&&data['f-spec'])doMatFilter(document.getElementById('f-mat').value);}
-var LOV_URL='http://localhost:8000/api/lov';   /* change to your endpoint: returns {"f-spec":[...],"f-nps":[...], ...} */
+var LOV_URL='http://'+location.hostname+':8000/api/lov';   /* change to your endpoint: returns {"f-spec":[...],"f-nps":[...], ...} */
 document.addEventListener('DOMContentLoaded',function(){var t=localStorage.getItem('token');
  fetch(LOV_URL,{headers:t?{Authorization:'Bearer '+t}:{}}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(fillDropdowns).catch(function(){});});
 
